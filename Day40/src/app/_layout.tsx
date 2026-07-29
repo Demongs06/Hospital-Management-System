@@ -16,53 +16,46 @@ import Toast from "react-native-toast-message";
 
 import { toastConfig } from "@/components/AppToast";
 
-import {
-    Provider as PaperProvider
-} from "react-native-paper";
+import { Provider as PaperProvider } from "react-native-paper";
 
 export default function RootLayout() {
+  useEffect(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      if (state.isConnected) {
+        syncOfflineQueue();
+      }
+    });
 
-    useEffect(() => {
-        const unsubscribe = NetInfo.addEventListener(
-            state => {
-                if (state.isConnected) {
-                    syncOfflineQueue();
-                }
-            }
-        );
+    return unsubscribe;
+  }, []);
 
-        return unsubscribe;
-    }, []);
+  useEffect(() => {
+    async function checkUpdate() {
+      const update = await Updates.checkForUpdateAsync();
 
-    useEffect(() => {
-        async function checkUpdate() {
-            const update = await Updates.checkForUpdateAsync();
+      if (update.isAvailable) {
+        await Updates.fetchUpdateAsync();
+        await Updates.reloadAsync();
+      }
+    }
 
-            if (update.isAvailable) {
-                await Updates.fetchUpdateAsync();
-                await Updates.reloadAsync();
-            }
-        }
+    checkUpdate();
+  }, []);
 
-        checkUpdate();
-    }, []);
+  useEffect(() => {
+    requestNotificationPermission();
+  }, []);
 
-    useEffect(() => {
-        requestNotificationPermission();
-    }, []);
+  return (
+    <PaperProvider>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          animation: "slide_from_right",
+        }}
+      />
 
-    return (
-        <PaperProvider>
-            <Stack
-                screenOptions={{
-                    headerShown: false,
-                    animation: "slide_from_right"
-                }}
-            />
-
-            <Toast
-                config={toastConfig}
-            />
-        </PaperProvider>
-    );
+      <Toast config={toastConfig} />
+    </PaperProvider>
+  );
 }
