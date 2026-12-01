@@ -170,9 +170,7 @@ export default function AdmitPatient() {
         const roomOccupied = roomOccupancy.find((p) => p.roomNo === roomNo);
 
         if (roomOccupied) {
-          showError(
-            `Room ${roomNo} is already assigned to ${roomOccupied.name}.`,
-          );
+          showError("This room is already occupied.");
 
           setLoading(false);
 
