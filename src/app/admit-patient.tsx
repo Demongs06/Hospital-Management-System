@@ -59,9 +59,7 @@ export default function AdmitPatient() {
 
         setPatientProfile(profile);
 
-        const patients = await getPatients();
-
-        const admitted = patients.filter((p) => p.status === "Admitted");
+        const admitted = await getRoomOccupancy();
 
         setOccupiedRooms(admitted.map((p) => p.roomNo));
 
@@ -163,7 +161,10 @@ export default function AdmitPatient() {
     }
 
     try {
-      const patients = await getPatients();
+      const [patients, roomOccupancy] = await Promise.all([
+        getPatients(),
+        getRoomOccupancy(),
+      ]);
 
       if (selectedFloor !== "Semi") {
         const roomOccupied = patients.find(
@@ -214,26 +215,11 @@ export default function AdmitPatient() {
       }
 
       await createPatient({
-        id: `PAT-${nanoid(8)}`,
         appointmentId: appointmentData.id,
-        patientUserId: patientProfile.patientUserId,
-        name: patientProfile.name,
-        email: patientProfile.email,
-        age: patientProfile.age,
-        gender: patientProfile.gender,
-        phoneNo: patientProfile.phoneNo,
-        bloodGroup: patientProfile.bloodGroup,
-        photo: patientProfile.photo,
-        doctorId: appointmentData.doctorId,
-        doctorName: appointmentData.doctor,
         disease,
         roomNo,
         roomType: selectedFloor,
         bedNo: selectedFloor === "Semi" ? bedNo : "",
-        admissionDate: new Date().toISOString().split("T")[0],
-
-        dischargeDate: "",
-        status: "Admitted",
       });
 
       setLoading(false);
