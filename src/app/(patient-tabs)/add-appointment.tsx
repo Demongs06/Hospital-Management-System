@@ -97,11 +97,17 @@ export default function AddAppointment() {
       return false;
     }
 
-    const existingScheduledAppointment = appointments.find(
-      (appointment) =>
-        appointment.patientUserId === user.patientUserId &&
-        appointment.status === "Scheduled",
-    );
+    const existingScheduledAppointment = appointments.find((appointment) => {
+      if (
+        appointment.patientUserId !== user.patientUserId ||
+        appointment.status !== "Scheduled"
+      ) return false;
+
+      const appointmentDateTime = new Date(
+        `${appointment.date}T${appointment.time}:00+05:30`,
+      );
+      return appointmentDateTime.getTime() > Date.now();
+    });
 
     if (existingScheduledAppointment) {
       showError("You already have a scheduled appointment.");
