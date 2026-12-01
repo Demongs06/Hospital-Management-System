@@ -101,7 +101,7 @@ export default function HomeScreen() {
       setAppointmentCount(appointments.length);
       setUserCount(users.filter((user) => user.role === "patient").length);
     } catch (error) {
-      console.log("Dashboard Error:", error);
+      console.warn("Dashboard request failed:", error?.response?.status || "network error");
     } finally {
       setLoading(false);
     }
