@@ -64,7 +64,6 @@ export default function AddAppointment() {
   useEffect(() => {
     let active = true;
     if (!selectedDoctorId || !selectedDate) {
-      setAvailableSlots([]);
       return () => { active = false; };
     }
     getAvailableAppointmentSlots(selectedDoctorId, selectedDate)
@@ -248,6 +247,7 @@ export default function AddAppointment() {
             onValuesChange={(name, value) => {
               if (name === "doctorId") setSelectedDoctorId(value);
               if (name === "date") setSelectedDate(value);
+              setAvailableSlots([]);
             }}
             buttonText="Book Appointment"
             fields={[
@@ -269,10 +269,6 @@ export default function AddAppointment() {
                 options: availableSlots,
               },
             ]}
-            onValuesChange={(name, value) => {
-              if (name === "doctorId") setSelectedDoctorId(value);
-              if (name === "date") setSelectedDate(value);
-            }}
             onSubmit={async (data) => {
               try {
                 const currentUser = await getUser();
