@@ -74,6 +74,7 @@ export default function Schedule() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- this starts an asynchronous API request.
     loadAppointments();
   }, []);
 
@@ -292,10 +293,7 @@ export default function Schedule() {
             colors={["#2563eb"]}
             tintColor="#2563eb"
           />
-        }
-        onViewableItemsChanged={onViewableItemChanged}
-        viewabilityConfig={viewabilityConfig}
-        ListHeaderComponent={
+        }        ListHeaderComponent={
           <View
             style={{
               height: 10,
