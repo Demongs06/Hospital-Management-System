@@ -36,6 +36,7 @@ function DynamicForm({ fields, buttonText, onSubmit, onValuesChange, initialValu
     setFormData((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === "doctorId" || name === "date" ? { time: "" } : {}),
     }));
     onValuesChange?.(name, value);
   }
