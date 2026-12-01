@@ -20,8 +20,11 @@ jobs:
       - run: npm ci
       - name: Run dependency audit
         run: |
+          npm audit --audit-level=low
           npm audit --json > npm-audit.json || true
           node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify(a.metadata?.vulnerabilities || {}, null, 2));"
+      - name: Run frontend lint
+        run: npm run lint --if-present
       - name: Commit lockfile updates
         run: |
           git config user.name "github-actions[bot]"
