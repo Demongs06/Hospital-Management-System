@@ -48,10 +48,10 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "e21c9fd8-d1eb-4699-99b5-311de8d41833"
+        "projectId": "212b8163-9a2e-4d6e-a1b0-dfa2a6afc253"
       }
     },
-    "owner": "soham_gaikwad",
+    "owner": "demongs06s-team",
     "runtimeVersion": {
       "policy": "appVersion"
     },

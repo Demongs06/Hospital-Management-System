@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://hospital-backend-2o21.onrender.com",
+  baseURL: "https://hospital-backend-k6pl.onrender.com",
   timeout: 10000,
 });
 
