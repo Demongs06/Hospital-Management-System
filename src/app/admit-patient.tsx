@@ -167,9 +167,7 @@ export default function AdmitPatient() {
       ]);
 
       if (selectedFloor !== "Semi") {
-        const roomOccupied = patients.find(
-          (p) => p.roomNo === roomNo && p.status === "Admitted",
-        );
+        const roomOccupied = roomOccupancy.find((p) => p.roomNo === roomNo);
 
         if (roomOccupied) {
           showError(
@@ -181,9 +179,7 @@ export default function AdmitPatient() {
           return;
         }
       } else {
-        const roomPatients = patients.filter(
-          (p) => p.roomNo === roomNo && p.status === "Admitted",
-        );
+        const roomPatients = roomOccupancy.filter((p) => p.roomNo === roomNo);
 
         const limit = roomNo <= "105" ? 2 : 3;
 
