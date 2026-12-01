@@ -1,5 +1,5 @@
 import axios from "axios";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getToken } from "../storage/authStorage";
 
 const baseURL = (
   process.env.EXPO_PUBLIC_API_URL || "https://hospital-backend-k6pl.onrender.com"
@@ -15,7 +15,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use(async (config) => {
-  const token = await AsyncStorage.getItem("token");
+  const token = await getToken();
   if (token) {
     config.headers.Authorization = "Bearer " + token;
   }

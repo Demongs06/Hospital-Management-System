@@ -2,7 +2,7 @@
   "expo": {
     "name": "HMS",
     "slug": "hospital-management-system",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "day40",
@@ -22,7 +22,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.hospital.system"
+      "package": "com.hospital.system",
+      "versionCode": 2
     },
     "web": {
       "output": "static",
@@ -39,7 +40,12 @@
             "imageWidth": 76
           }
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -56,7 +62,10 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/212b8163-9a2e-4d6e-a1b0-dfa2a6afc253"
+      "url": "https://u.expo.dev/212b8163-9a2e-4d6e-a1b0-dfa2a6afc253",
+      "requestHeaders": {
+        "expo-channel-name": "preview"
+      }
     }
   }
 }
