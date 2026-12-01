@@ -6,7 +6,7 @@ import NavigationHeader from "../components/NavigationHeader";
 
 import CustomButton from "@/components/CustomButton";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
 import { getAppointments } from "@/services/appointmentService";
 
