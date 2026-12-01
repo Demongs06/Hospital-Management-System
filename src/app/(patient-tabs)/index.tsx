@@ -23,6 +23,8 @@ import {
 
 import { getUser } from "@/storage/authStorage";
 
+import { getPatients } from "@/services/patientService";
+
 import CustomButton from "@/components/CustomButton";
 
 import { showSuccess, showError } from "@/services/toastService";
@@ -33,6 +35,8 @@ export default function PatientDashboard() {
   const [user, setUser] = useState(null);
 
   const [appointments, setAppointments] = useState([]);
+
+  const [admission, setAdmission] = useState(null);
 
   const [dialogVisible, setDialogVisible] = useState(false);
 
@@ -60,10 +64,12 @@ export default function PatientDashboard() {
 
       setUser(currentUser);
 
-      const allAppointments = await getAppointments();
+      const [allAppointments, patientRecords] = await Promise.all([getAppointments(), getPatients()]);
+
+      setAdmission(patientRecords.find((patient) => patient.status === "Admitted") || null);
 
       const myAppointments = allAppointments.filter(
-        (item) => item.patientEmail === currentUser.email,
+        (item) => item.patientUserId === currentUser.patientUserId,
       );
 
       setAppointments(myAppointments);
@@ -234,6 +240,21 @@ export default function PatientDashboard() {
               fullWidth
             />
           </View>
+          <Section title="Current Admission">
+            {admission ? (
+              <View style={{ backgroundColor: "#fff", borderRadius: 22, padding: 20, marginBottom: 18, borderLeftWidth: 6, borderLeftColor: "#16a34a", elevation: 4 }}>
+                <Text style={{ fontSize: 20, fontWeight: "700", color: "#14532d" }}>You are currently admitted</Text>
+                <Text style={{ marginTop: 12, color: "#334155", fontSize: 15 }}>🏥 Room: {admission.roomNo} ({admission.roomType})</Text>
+                {admission.bedNo ? <Text style={{ marginTop: 5, color: "#334155", fontSize: 15 }}>🛏️ Bed: {admission.bedNo}</Text> : null}
+                <Text style={{ marginTop: 5, color: "#334155", fontSize: 15 }}>🩺 Doctor: Dr. {admission.doctorName}</Text>
+                <Text style={{ marginTop: 5, color: "#64748b", fontSize: 14 }}>Admission date: {admission.admissionDate}</Text>
+              </View>
+            ) : (
+              <View style={{ backgroundColor: "#fff", borderRadius: 18, padding: 16, marginBottom: 18 }}>
+                <Text style={{ color: "#64748b" }}>You are not currently admitted.</Text>
+              </View>
+            )}
+          </Section>
           <Section title="Upcoming Appointment">
             {nextAppointment ? (
               <View

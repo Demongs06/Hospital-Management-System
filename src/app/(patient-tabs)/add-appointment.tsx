@@ -15,6 +15,7 @@ import { router } from "expo-router";
 import {
   createAppointment,
   getAppointments,
+  getAvailableAppointmentSlots,
 } from "@/services/appointmentService";
 
 import { nanoid } from "nanoid";
@@ -23,7 +24,7 @@ import { getDoctors } from "@/services/doctorService";
 
 import { getUser } from "@/storage/authStorage";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 
 import {
   scheduleAppointmentTimeNotifications,
@@ -36,23 +37,15 @@ import { showError } from "@/services/toastService";
 
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 
-function generateTimeSlots() {
-  return Array.from({ length: 49 }, (_, index) => {
-    const totalMinutes = 10 * 60 + index * 15;
-    const hour = Math.floor(totalMinutes / 60);
-    const minute = totalMinutes % 60;
-    return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-  }).filter((slot) => Number(slot.slice(0, 2)) !== 14);
-}
-
 export default function AddAppointment() {
   const [doctors, setDoctors] = useState([]);
 
   const [dialogVisible, setDialogVisible] = useState(false);
 
-  const availableSlots = useMemo(() => generateTimeSlots(), []);
-
   const [appointmentReminder, setAppointmentReminder] = useState(null);
+  const [selectedDoctorId, setSelectedDoctorId] = useState("");
+  const [selectedDate, setSelectedDate] = useState("");
+  const [availableSlots, setAvailableSlots] = useState([]);
 
   async function loadDoctors() {
     try {
@@ -67,6 +60,24 @@ export default function AddAppointment() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the loader updates state after its API request.
     void loadDoctors();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedDoctorId || !selectedDate) {
+      return () => { active = false; };
+    }
+    getAvailableAppointmentSlots(selectedDoctorId, selectedDate)
+      .then((slots) => {
+        if (active) setAvailableSlots(slots);
+      })
+      .catch((error) => {
+        if (active) {
+          setAvailableSlots([]);
+          showError(error?.response?.data?.message || "Unable to load available appointment times.");
+        }
+      });
+    return () => { active = false; };
+  }, [selectedDoctorId, selectedDate]);
 
   async function handleBookAppointment(data) {
     const user = await getUser();
@@ -233,6 +244,11 @@ export default function AddAppointment() {
           </View>
 
           <DynamicForm
+            onValuesChange={(name, value) => {
+              if (name === "doctorId") setSelectedDoctorId(value);
+              if (name === "date") setSelectedDate(value);
+              setAvailableSlots([]);
+            }}
             buttonText="Book Appointment"
             fields={[
               {
