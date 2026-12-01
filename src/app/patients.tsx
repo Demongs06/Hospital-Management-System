@@ -13,19 +13,7 @@ import { getPatients } from "@/services/patientService";
 export default function Patients() {
   const [patients, setPatients] = useState([]);
 
-  const [visibleIds, setVisibleIds] = useState([]);
-
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    setVisibleIds((prev) => [
-      ...new Set([...prev, ...viewableItems.map((item) => item.item.id)]),
-    ]);
-  }).current;
-
-  const viewabilityConfig = {
-    itemVisiblePercentThreshold: 70,
-  };
-
-  async function loadPatients() {
+async function loadPatients() {
     const data = await getPatients();
 
     const sortedPatients = [...data].sort((a, b) => {
@@ -44,6 +32,7 @@ export default function Patients() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- this starts an asynchronous API request.
     loadPatients();
   }, []);
 
@@ -220,10 +209,7 @@ export default function Patients() {
             colors={["#2563eb"]}
             tintColor="#2563eb"
           />
-        }
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        ListEmptyComponent={
+        }        ListEmptyComponent={
           <View
             style={{
               alignItems: "center",
