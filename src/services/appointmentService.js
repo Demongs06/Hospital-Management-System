@@ -34,3 +34,9 @@ export async function updateAppointment(id, appointment) {
         )
     return response.data;
 }
+export async function getAvailableAppointmentSlots(doctorId, date) {
+  const response = await api.get("/appointments/availability", {
+    params: { doctorId, date },
+  });
+  return response.data.availableSlots;
+}
