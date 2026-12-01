@@ -50,9 +50,12 @@ export default function AddAppointment() {
 
   const [dialogVisible, setDialogVisible] = useState(false);
 
-  const availableSlots = useMemo(() => generateTimeSlots(), []);
+  const defaultSlots = useMemo(() => generateTimeSlots(), []);
 
   const [appointmentReminder, setAppointmentReminder] = useState(null);
+  const [selectedDoctorId, setSelectedDoctorId] = useState("");
+  const [selectedDate, setSelectedDate] = useState("");
+  const [availableSlots, setAvailableSlots] = useState([]);
 
   async function loadDoctors() {
     try {
@@ -253,6 +256,10 @@ export default function AddAppointment() {
                 options: availableSlots,
               },
             ]}
+            onValuesChange={(name, value) => {
+              if (name === "doctorId") setSelectedDoctorId(value);
+              if (name === "date") setSelectedDate(value);
+            }}
             onSubmit={async (data) => {
               try {
                 const currentUser = await getUser();
