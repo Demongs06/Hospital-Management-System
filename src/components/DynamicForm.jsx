@@ -21,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { showError } from "@/services/toastService";
 
-function DynamicForm({ fields, buttonText, onSubmit, initialValues = {} }) {
+function DynamicForm({ fields, buttonText, onSubmit, onValuesChange, initialValues = {} }) {
   const [formData, setFormData] = useState(initialValues);
 
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -128,7 +128,7 @@ function DynamicForm({ fields, buttonText, onSubmit, initialValues = {} }) {
                   color: "#0f172a",
                   fontSize: 16,
                 }}
-                data={(field.options || []).map((time) => ({
+                data={(typeof field.options === "function" ? field.options(formData) : field.options || []).map((time) => ({
                   label: time,
                   value: time,
                 }))}
@@ -407,13 +407,13 @@ function DynamicForm({ fields, buttonText, onSubmit, initialValues = {} }) {
           value={new Date()}
           mode={pickerMode}
           display={Platform.OS === "ios" ? "spinner" : "default"}
-          onValueChange={(event, selectedDate) => {
+          onChange={(event, selectedDate) => {
             setShowDatePicker(false);
             if (selectedDate) {
               if (pickerMode === "date") {
                 handleChange(
                   selectedDateField,
-                  selectedDate.toISOString().split("T")[0],
+                  `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}-${String(selectedDate.getDate()).padStart(2, "0")}`,
                 );
               } else {
                 handleChange(
