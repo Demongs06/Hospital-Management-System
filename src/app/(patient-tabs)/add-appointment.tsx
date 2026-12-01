@@ -23,7 +23,7 @@ import { getDoctors } from "@/services/doctorService";
 
 import { getUser } from "@/storage/authStorage";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 
 import {
   scheduleAppointmentTimeNotifications,
@@ -36,21 +36,10 @@ import { showError } from "@/services/toastService";
 
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 
-function generateTimeSlots() {
-  return Array.from({ length: 49 }, (_, index) => {
-    const totalMinutes = 10 * 60 + index * 15;
-    const hour = Math.floor(totalMinutes / 60);
-    const minute = totalMinutes % 60;
-    return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-  }).filter((slot) => Number(slot.slice(0, 2)) !== 14);
-}
-
 export default function AddAppointment() {
   const [doctors, setDoctors] = useState([]);
 
   const [dialogVisible, setDialogVisible] = useState(false);
-
-  const defaultSlots = useMemo(() => generateTimeSlots(), []);
 
   const [appointmentReminder, setAppointmentReminder] = useState(null);
   const [selectedDoctorId, setSelectedDoctorId] = useState("");
