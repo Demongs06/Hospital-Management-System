@@ -290,12 +290,16 @@ export default function AddAppointment() {
 
                 await createAppointment(appointmentData);
 
-                await scheduleAppointmentTimeNotifications({
-                  patient: currentUser.name,
-                  doctor: selectedDoctor.name,
-                  date: data.date,
-                  time: data.time,
-                });
+                try {
+                  await scheduleAppointmentTimeNotifications({
+                    patient: currentUser.name,
+                    doctor: selectedDoctor.name,
+                    date: data.date,
+                    time: data.time,
+                  });
+                } catch (notificationError) {
+                  console.warn("Local appointment notification failed:", notificationError?.message || "unknown error");
+                }
 
                 setAppointmentReminder({
                   ...data,
