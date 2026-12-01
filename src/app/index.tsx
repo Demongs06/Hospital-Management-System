@@ -15,6 +15,8 @@ export default function Index() {
         router.replace("/(tabs)");
       } else if (user.role === "doctor") {
         router.replace("/(doctor-tabs)");
+      } else if (user.role === "patient") {
+        router.replace("/(patient-tabs)");
       } else {
         router.replace("/login");
       }
