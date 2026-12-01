@@ -89,7 +89,7 @@ export default function PatientDashboard() {
           .length,
       });
     } catch (error) {
-      console.log(error);
+      console.warn("Request failed:", error?.response?.status || "network error");
     } finally {
       setLoading(false);
     }
@@ -525,7 +525,7 @@ export default function PatientDashboard() {
 
             await loadDashboard();
           } catch (error) {
-            console.log(error);
+            console.warn("Request failed:", error?.response?.status || "network error");
 
             showError("Failed to cancel appointment.");
 
