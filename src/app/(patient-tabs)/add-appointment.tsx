@@ -15,6 +15,7 @@ import { router } from "expo-router";
 import {
   createAppointment,
   getAppointments,
+  getAvailableAppointmentSlots,
 } from "@/services/appointmentService";
 
 import { nanoid } from "nanoid";
@@ -59,6 +60,25 @@ export default function AddAppointment() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the loader updates state after its API request.
     void loadDoctors();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!selectedDoctorId || !selectedDate) {
+      setAvailableSlots([]);
+      return () => { active = false; };
+    }
+    getAvailableAppointmentSlots(selectedDoctorId, selectedDate)
+      .then((slots) => {
+        if (active) setAvailableSlots(slots);
+      })
+      .catch((error) => {
+        if (active) {
+          setAvailableSlots([]);
+          showError(error?.response?.data?.message || "Unable to load available appointment times.");
+        }
+      });
+    return () => { active = false; };
+  }, [selectedDoctorId, selectedDate]);
 
   async function handleBookAppointment(data) {
     const user = await getUser();
@@ -225,6 +245,10 @@ export default function AddAppointment() {
           </View>
 
           <DynamicForm
+            onValuesChange={(name, value) => {
+              if (name === "doctorId") setSelectedDoctorId(value);
+              if (name === "date") setSelectedDate(value);
+            }}
             buttonText="Book Appointment"
             fields={[
               {
