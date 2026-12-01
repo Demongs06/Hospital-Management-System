@@ -62,5 +62,9 @@
     "lint": "expo lint",
     "postinstall": "node scripts/patch-expo-updates-min-sdk.cjs"
   },
+  "overrides": {
+    "decode-uri-component": "0.5.1",
+    "minimatch": "11.0.1"
+  },
   "private": true
 }
