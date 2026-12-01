@@ -55,7 +55,7 @@ export default function AddAppointment() {
       const data = await getDoctors();
       setDoctors(data);
     } catch (error) {
-      console.log(error);
+      console.warn("Request failed:", error?.response?.status || "network error");
     }
   }
 
@@ -304,7 +304,7 @@ export default function AddAppointment() {
 
                 setDialogVisible(true);
               } catch (error) {
-                console.log(error);
+                console.warn("Request failed:", error?.response?.status || "network error");
 
                 showError(
                   error?.response?.data?.message ||

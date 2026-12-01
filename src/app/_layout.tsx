@@ -31,11 +31,16 @@ export default function RootLayout() {
 
   useEffect(() => {
     async function checkUpdate() {
-      const update = await Updates.checkForUpdateAsync();
+      if (!Updates.isEnabled) return;
 
-      if (update.isAvailable) {
-        await Updates.fetchUpdateAsync();
-        await Updates.reloadAsync();
+      try {
+        const update = await Updates.checkForUpdateAsync();
+        if (update.isAvailable) {
+          await Updates.fetchUpdateAsync();
+          await Updates.reloadAsync();
+        }
+      } catch (error) {
+        console.warn("OTA update check failed:", error);
       }
     }
 

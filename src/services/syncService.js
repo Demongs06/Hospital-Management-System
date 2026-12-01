@@ -1,5 +1,4 @@
-import axios from "axios";
-
+import api from "./api";
 import { getQueue, clearQueue } from "./offlineQueueService";
 
 export async function syncOfflineQueue() {
@@ -7,15 +6,16 @@ export async function syncOfflineQueue() {
 
   for (const item of queue) {
     try {
-      await axios({
+      await api({
         method: item.method,
-        url: BASE_URL + item.endpoint,
+        url: item.endpoint,
         data: item.data,
       });
     } catch (error) {
-      console.log("Sync Failed", error.message);
+      console.warn("Offline sync paused:", error.response?.status || error.message);
       return;
     }
   }
+
   await clearQueue();
 }

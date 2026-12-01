@@ -5,6 +5,11 @@ export async function getPatients() {
   return response.data;
 }
 
+export async function getRoomOccupancy() {
+  const response = await api.get("/rooms/occupancy");
+  return response.data;
+}
+
 export async function createPatient(patient) {
   const response = await api.post("/patients", patient);
   return response.data;

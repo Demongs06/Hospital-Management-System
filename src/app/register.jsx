@@ -13,8 +13,6 @@ import DynamicForm from "../components/DynamicForm";
 
 import { router } from "expo-router";
 
-import { nanoid } from "nanoid";
-
 import { useState } from "react";
 
 import { registerPatient } from "@/services/authService";
@@ -94,15 +92,13 @@ export default function Register() {
         role: "patient",
       };
 
-      console.log(registerData);
-
       await registerPatient(registerData);
 
       showSuccess("Registration Successful");
 
       router.replace("/login");
     } catch (error) {
-      console.log(error);
+      console.warn("Request failed:", error?.response?.status || "network error");
 
       showError("Registration Failed");
     }

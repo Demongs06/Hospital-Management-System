@@ -15,11 +15,7 @@ import CustomButton from "@/components/CustomButton";
 
 import { router, useLocalSearchParams } from "expo-router";
 
-import { createPatient, getPatients } from "../services/patientService";
-
-import { updateAppointment } from "@/services/appointmentService";
-
-import { nanoid } from "nanoid";
+import { createPatient, getPatients, getRoomOccupancy } from "../services/patientService";
 
 import { useState, useEffect } from "react";
 
@@ -63,16 +59,14 @@ export default function AdmitPatient() {
 
         setPatientProfile(profile);
 
-        const patients = await getPatients();
-
-        const admitted = patients.filter((p) => p.status === "Admitted");
+        const admitted = await getRoomOccupancy();
 
         setOccupiedRooms(admitted.map((p) => p.roomNo));
 
         const semi = {};
 
         admitted.forEach((patient) => {
-          if (patient.roomNo.startsWith("S")) {
+          if (patient.roomType === "Semi") {
             if (!semi[patient.roomNo]) {
               semi[patient.roomNo] = [];
             }
@@ -83,7 +77,7 @@ export default function AdmitPatient() {
 
         setOccupiedSemiBeds(semi);
       } catch (error) {
-        console.log(error);
+        console.warn("Request failed:", error?.response?.status || "network error");
       }
     }
 
@@ -167,26 +161,23 @@ export default function AdmitPatient() {
     }
 
     try {
-      const patients = await getPatients();
+      const [patients, roomOccupancy] = await Promise.all([
+        getPatients(),
+        getRoomOccupancy(),
+      ]);
 
       if (selectedFloor !== "Semi") {
-        const roomOccupied = patients.find(
-          (p) => p.roomNo === roomNo && p.status === "Admitted",
-        );
+        const roomOccupied = roomOccupancy.find((p) => p.roomNo === roomNo);
 
         if (roomOccupied) {
-          showError(
-            `Room ${roomNo} is already assigned to ${roomOccupied.name}.`,
-          );
+          showError("This room is already occupied.");
 
           setLoading(false);
 
           return;
         }
       } else {
-        const roomPatients = patients.filter(
-          (p) => p.roomNo === roomNo && p.status === "Admitted",
-        );
+        const roomPatients = roomOccupancy.filter((p) => p.roomNo === roomNo);
 
         const limit = roomNo <= "105" ? 2 : 3;
 
@@ -218,30 +209,11 @@ export default function AdmitPatient() {
       }
 
       await createPatient({
-        id: `PAT-${nanoid(8)}`,
         appointmentId: appointmentData.id,
-        patientUserId: patientProfile.patientUserId,
-        name: patientProfile.name,
-        email: patientProfile.email,
-        age: patientProfile.age,
-        gender: patientProfile.gender,
-        phoneNo: patientProfile.phoneNo,
-        bloodGroup: patientProfile.bloodGroup,
-        photo: patientProfile.photo,
-        doctorId: appointmentData.doctorId,
-        doctorName: appointmentData.doctor,
         disease,
         roomNo,
         roomType: selectedFloor,
         bedNo: selectedFloor === "Semi" ? bedNo : "",
-        admissionDate: new Date().toISOString().split("T")[0],
-
-        dischargeDate: "",
-        status: "Admitted",
-      });
-
-      await updateAppointment(appointmentData.id, {
-        status: "Completed",
       });
 
       setLoading(false);
@@ -252,7 +224,7 @@ export default function AdmitPatient() {
         router.replace("/(doctor-tabs)/patients");
       }, 1200);
     } catch (error) {
-      console.log(error);
+      console.warn("Request failed:", error?.response?.status || "network error");
 
       showError("Failed to admit patient.");
 
