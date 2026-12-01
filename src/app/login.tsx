@@ -193,7 +193,7 @@ export default function Login() {
               fontSize: 15,
             }}
           >
-            Don't have an account?
+            Don&apos;t have an account?
           </Text>
 
           <Pressable
