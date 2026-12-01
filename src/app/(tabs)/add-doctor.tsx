@@ -66,7 +66,7 @@ export default function AddDoctor() {
               fontSize: 15,
             }}
           >
-            Fill in the doctor's information. A doctor account will be created
+            Fill in the doctor&apos;s information. A doctor account will be created
             automatically.
           </Text>
         </View>
