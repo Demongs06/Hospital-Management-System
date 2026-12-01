@@ -37,6 +37,7 @@ function DynamicForm({ fields, buttonText, onSubmit, onValuesChange, initialValu
       ...prev,
       [name]: value,
     }));
+    onValuesChange?.(name, value);
   }
 
   async function pickImage(fieldName) {
