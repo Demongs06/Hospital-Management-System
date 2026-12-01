@@ -13,19 +13,7 @@ import { getAppointments } from "@/services/appointmentService";
 export default function Appointments() {
   const [appointments, setAppointments] = useState([]);
 
-  const [visibleIds, setVisibleIds] = useState([]);
-
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    setVisibleIds((prev) => [
-      ...new Set([...prev, ...viewableItems.map((item) => item.item.id)]),
-    ]);
-  }).current;
-
-  const viewabilityConfig = {
-    itemVisiblePercentThreshold: 70,
-  };
-
-  async function loadAppointments() {
+async function loadAppointments() {
     const data = await getAppointments();
 
     const statusOrder = {
@@ -53,6 +41,7 @@ export default function Appointments() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- this starts an asynchronous API request.
     loadAppointments();
   }, []);
 
@@ -276,10 +265,7 @@ export default function Appointments() {
             colors={["#2563eb"]}
             tintColor="#2563eb"
           />
-        }
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        ListEmptyComponent={
+        }        ListEmptyComponent={
           <View
             style={{
               alignItems: "center",
