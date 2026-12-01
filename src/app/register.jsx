@@ -98,7 +98,7 @@ export default function Register() {
 
       router.replace("/login");
     } catch (error) {
-      console.log(error);
+      console.warn("Request failed:", error?.response?.status || "network error");
 
       showError("Registration Failed");
     }
