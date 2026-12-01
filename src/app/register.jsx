@@ -13,8 +13,6 @@ import DynamicForm from "../components/DynamicForm";
 
 import { router } from "expo-router";
 
-import { nanoid } from "nanoid";
-
 import { useState } from "react";
 
 import { registerPatient } from "@/services/authService";
@@ -93,8 +91,6 @@ export default function Register() {
         password: data.password,
         role: "patient",
       };
-
-      console.log(registerData);
 
       await registerPatient(registerData);
 
