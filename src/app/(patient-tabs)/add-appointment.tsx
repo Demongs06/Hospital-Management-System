@@ -50,7 +50,7 @@ export default function AddAppointment() {
 
   const [dialogVisible, setDialogVisible] = useState(false);
 
-  const availableSlots = useMemo(generateTimeSlots, []);
+  const availableSlots = useMemo(() => generateTimeSlots(), []);
 
   const [appointmentReminder, setAppointmentReminder] = useState(null);
 
