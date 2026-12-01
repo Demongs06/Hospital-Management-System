@@ -404,7 +404,10 @@ function DynamicForm({ fields, buttonText, onSubmit, onValuesChange, initialValu
       })}
       {showDatePicker && (
         <DateTimePicker
-          value={new Date()}
+          value={selectedDateField && formData[selectedDateField] && pickerMode === "date"
+            ? new Date(`${formData[selectedDateField]}T00:00:00`)
+            : new Date()}
+          minimumDate={pickerMode === "date" ? new Date(new Date().setHours(0, 0, 0, 0)) : undefined}
           mode={pickerMode}
           display={Platform.OS === "ios" ? "spinner" : "default"}
           onChange={(event, selectedDate) => {
