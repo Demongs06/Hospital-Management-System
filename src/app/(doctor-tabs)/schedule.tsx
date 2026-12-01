@@ -2,7 +2,7 @@ import { View, RefreshControl, FlatList, Text } from "react-native";
 
 import ScreenTitle from "@/components/ScreenTitle";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 
 import {
   getAppointments,
@@ -22,23 +22,7 @@ import { showSuccess, showError } from "@/services/toastService";
 export default function Schedule() {
   const [appointments, setAppointments] = useState([]);
 
-  const [visibleIds, setVisibleIds] = useState([]);
 
-  const [dialogVisible, setDialogVisible] = useState(false);
-
-  const [dialogType, setDialogType] = useState(null);
-
-  const [selectedAppointment, setSelectedAppointment] = useState(null);
-
-  const onViewableItemChanged = useRef(({ viewableItems }) => {
-    setVisibleIds((prev) => [
-      ...new Set([...prev, ...viewableItems.map((item) => item.item.id)]),
-    ]);
-  }).current;
-
-  const viewabilityConfig = {
-    itemVisiblePercentThreshold: 70,
-  };
 
   async function loadAppointments() {
     try {
@@ -74,6 +58,7 @@ export default function Schedule() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- this starts an asynchronous API request.
     loadAppointments();
   }, []);
 
@@ -292,10 +277,7 @@ export default function Schedule() {
             colors={["#2563eb"]}
             tintColor="#2563eb"
           />
-        }
-        onViewableItemsChanged={onViewableItemChanged}
-        viewabilityConfig={viewabilityConfig}
-        ListHeaderComponent={
+        }        ListHeaderComponent={
           <View
             style={{
               height: 10,

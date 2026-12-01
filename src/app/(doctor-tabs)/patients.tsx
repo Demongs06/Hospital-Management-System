@@ -4,7 +4,7 @@ import ScreenTitle from "@/components/ScreenTitle";
 
 import { router } from "expo-router";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 
 import { getPatients } from "@/services/patientService";
 
@@ -15,19 +15,7 @@ import CustomButton from "@/components/CustomButton";
 export default function DoctorPatients() {
   const [patients, setPatients] = useState([]);
 
-  const [visibleIds, setVisibleIds] = useState([]);
-
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    setVisibleIds((prev) => [
-      ...new Set([...prev, ...viewableItems.map((item) => item.item.id)]),
-    ]);
-  }).current;
-
-  const viewabilityConfig = {
-    itemVisiblePercentThreshold: 70,
-  };
-
-  async function loadPatients() {
+async function loadPatients() {
     try {
       const user = await getUser();
 
@@ -58,6 +46,7 @@ export default function DoctorPatients() {
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- this starts an asynchronous API request.
     loadPatients();
   }, []);
 
@@ -228,10 +217,7 @@ export default function DoctorPatients() {
             colors={["#2563eb"]}
             tintColor="#2563eb"
           />
-        }
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        ListHeaderComponent={
+        }        ListHeaderComponent={
           <View
             style={{
               height: 10,

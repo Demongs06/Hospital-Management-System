@@ -8,10 +8,6 @@ import { requestNotificationPermission } from "@/services/notificationService";
 
 import * as Updates from "expo-updates";
 
-import NetInfo from "@react-native-community/netinfo";
-
-import { syncOfflineQueue } from "@/services/syncService";
-
 import Toast from "react-native-toast-message";
 
 import { toastConfig } from "@/components/AppToast";
@@ -19,16 +15,6 @@ import { toastConfig } from "@/components/AppToast";
 import { Provider as PaperProvider } from "react-native-paper";
 
 export default function RootLayout() {
-  useEffect(() => {
-    const unsubscribe = NetInfo.addEventListener((state) => {
-      if (state.isConnected) {
-        syncOfflineQueue();
-      }
-    });
-
-    return unsubscribe;
-  }, []);
-
   useEffect(() => {
     async function checkUpdate() {
       if (!Updates.isEnabled) return;

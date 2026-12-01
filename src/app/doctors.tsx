@@ -17,24 +17,13 @@ import ConfirmationDialog from "@/components/ConfirmationDialog";
 export default function Doctors() {
   const [doctors, setDoctors] = useState([]);
 
-  const [visibleIds, setVisibleIds] = useState([]);
-
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    setVisibleIds((prev) => [
-      ...new Set([...prev, ...viewableItems.map((item) => item.item.id)]),
-    ]);
-  }).current;
-
-  const viewabilityConfig = {
-    itemVisiblePercentThreshold: 70,
-  };
-
-  async function loadDoctors() {
+async function loadDoctors() {
     const data = await getDoctors();
     setDoctors(data);
   }
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- this starts an asynchronous API request.
     loadDoctors();
   }, []);
 
@@ -212,10 +201,7 @@ export default function Doctors() {
             colors={["#2563eb"]}
             tintColor="#2563eb"
           />
-        }
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        ListEmptyComponent={
+        }        ListEmptyComponent={
           <View
             style={{
               alignItems: "center",

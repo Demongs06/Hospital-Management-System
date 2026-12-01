@@ -31,10 +31,7 @@ export async function scheduleAppointmentTimeNotifications(appointment) {
   await Notifications.scheduleNotificationAsync({
     content: {
       title: "Appointment Time",
-      body:
-        `${appointment.patient} with ` +
-        `Dr. ${appointment.doctor}` +
-        ` starts now`,
+      body: "Your appointment starts now.",
       sound: true,
     },
     trigger: {
@@ -54,10 +51,7 @@ export async function scheduleReminderNotification(appointment) {
   await Notifications.scheduleNotificationAsync({
     content: {
       title: "Upcoming Appointment",
-      body:
-        `${appointment.patient} with ` +
-        `Dr. ${appointment.doctor}` +
-        ` in 10 minutes`,
+      body: "Your appointment starts in 10 minutes.",
       sound: true,
     },
     trigger: {
