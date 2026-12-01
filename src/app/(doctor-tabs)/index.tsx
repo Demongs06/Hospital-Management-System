@@ -34,13 +34,7 @@ export default function DoctorDashboard() {
 
   const [loading, setLoading] = useState(true);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadDashboard();
-    }, []),
-  );
-
-  async function loadDashboard() {
+async function loadDashboard() {
     try {
       setLoading(true);
 
@@ -78,7 +72,13 @@ export default function DoctorDashboard() {
     }
   }
 
-  if (loading) {
+  useFocusEffect(
+    useCallback(() => {
+      loadDashboard();
+    }, []),
+  );
+
+    if (loading) {
     return (
       <View
         style={{
