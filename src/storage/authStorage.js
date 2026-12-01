@@ -5,7 +5,13 @@ const TOKEN_KEY = "token";
 const USER_KEY = "user";
 
 export async function saveSession(token, user) {
-  if (typeof token !== "string" || !token || !user || typeof user !== "object") {
+  if (
+    typeof token !== "string" ||
+    !token ||
+    !user ||
+    typeof user !== "object" ||
+    Array.isArray(user)
+  ) {
     throw new Error("Invalid authentication session.");
   }
 
@@ -33,7 +39,15 @@ export async function getToken() {
 
 export async function getUser() {
   const secureUser = await SecureStore.getItemAsync(USER_KEY);
-  if (secureUser) return JSON.parse(secureUser);
+  if (secureUser) {
+    try {
+      const user = JSON.parse(secureUser);
+      if (user && typeof user === "object" && !Array.isArray(user)) return user;
+    } catch {
+      // Recover from a corrupted cached profile instead of blocking app startup.
+    }
+    await SecureStore.deleteItemAsync(USER_KEY);
+  }
 
   const legacyUser = await AsyncStorage.getItem(USER_KEY);
   if (!legacyUser) return null;
@@ -41,6 +55,9 @@ export async function getUser() {
   let user;
   try {
     user = JSON.parse(legacyUser);
+    if (!user || typeof user !== "object" || Array.isArray(user)) {
+      throw new Error("Invalid cached user profile.");
+    }
   } catch {
     await AsyncStorage.removeItem(USER_KEY);
     return null;
