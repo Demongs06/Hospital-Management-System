@@ -4,7 +4,7 @@ import ScreenTitle from "@/components/ScreenTitle";
 
 import { router } from "expo-router";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 
 import { getPatients } from "@/services/patientService";
 
