@@ -17,8 +17,6 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import { createPatient, getPatients } from "../services/patientService";
 
-import { updateAppointment } from "@/services/appointmentService";
-
 import { nanoid } from "nanoid";
 
 import { useState, useEffect } from "react";
@@ -238,10 +236,6 @@ export default function AdmitPatient() {
 
         dischargeDate: "",
         status: "Admitted",
-      });
-
-      await updateAppointment(appointmentData.id, {
-        status: "Completed",
       });
 
       setLoading(false);
