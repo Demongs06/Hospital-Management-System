@@ -147,7 +147,7 @@ export default function AddDoctor() {
 
               router.back();
             } catch (error) {
-              console.log(error);
+              console.warn("Request failed:", error?.response?.status || "network error");
 
               showError(
                 error?.response?.data?.message || "Failed to add doctor.",
