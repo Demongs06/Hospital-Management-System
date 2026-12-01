@@ -23,7 +23,7 @@ import { getDoctors } from "@/services/doctorService";
 
 import { getUser } from "@/storage/authStorage";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 import {
   scheduleAppointmentTimeNotifications,
@@ -32,23 +32,27 @@ import {
 
 import { getPatients } from "@/services/patientService";
 
-import { showSuccess, showError } from "@/services/toastService";
+import { showError } from "@/services/toastService";
 
 import ConfirmationDialog from "@/components/ConfirmationDialog";
+
+function generateTimeSlots() {
+  return Array.from({ length: 49 }, (_, index) => {
+    const totalMinutes = 10 * 60 + index * 15;
+    const hour = Math.floor(totalMinutes / 60);
+    const minute = totalMinutes % 60;
+    return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  }).filter((slot) => Number(slot.slice(0, 2)) !== 14);
+}
 
 export default function AddAppointment() {
   const [doctors, setDoctors] = useState([]);
 
   const [dialogVisible, setDialogVisible] = useState(false);
 
-  const [availableSlots, setAvailableSlots] = useState([]);
+  const availableSlots = useMemo(generateTimeSlots, []);
 
   const [appointmentReminder, setAppointmentReminder] = useState(null);
-
-  useEffect(() => {
-    loadDoctors();
-    setAvailableSlots(generateTimeSlots());
-  }, []);
 
   async function loadDoctors() {
     try {
@@ -59,24 +63,10 @@ export default function AddAppointment() {
     }
   }
 
-  function generateTimeSlots() {
-    const slots = [];
-
-    for (let hour = 10; hour <= 22; hour++) {
-      for (let minute = 0; minute < 60; minute += 15) {
-        if (hour === 14) {
-          continue;
-        }
-        if (hour === 22 && minute > 0) {
-          break;
-        }
-        slots.push(
-          `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
-        );
-      }
-    }
-    return slots;
-  }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the loader updates state after its API request.
+    void loadDoctors();
+  }, []);
 
   async function handleBookAppointment(data) {
     const user = await getUser();
