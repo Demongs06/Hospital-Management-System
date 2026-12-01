@@ -15,9 +15,7 @@ import CustomButton from "@/components/CustomButton";
 
 import { router, useLocalSearchParams } from "expo-router";
 
-import { createPatient, getPatients } from "../services/patientService";
-
-import { nanoid } from "nanoid";
+import { createPatient, getPatients, getRoomOccupancy } from "../services/patientService";
 
 import { useState, useEffect } from "react";
 
@@ -70,7 +68,7 @@ export default function AdmitPatient() {
         const semi = {};
 
         admitted.forEach((patient) => {
-          if (patient.roomNo.startsWith("S")) {
+          if (patient.roomType === "Semi") {
             if (!semi[patient.roomNo]) {
               semi[patient.roomNo] = [];
             }
