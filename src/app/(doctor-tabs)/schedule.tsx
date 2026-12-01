@@ -69,7 +69,7 @@ export default function Schedule() {
 
       setAppointments(myAppointments);
     } catch (error) {
-      console.log(error);
+      console.warn("Request failed:", error?.response?.status || "network error");
     }
   }
 
@@ -365,7 +365,7 @@ export default function Schedule() {
 
               await loadAppointments();
             } catch (error) {
-              console.log(error);
+              console.warn("Request failed:", error?.response?.status || "network error");
 
               showError("Failed to complete appointment.");
             }
@@ -387,7 +387,7 @@ export default function Schedule() {
 
               await loadAppointments();
             } catch (error) {
-              console.log(error);
+              console.warn("Request failed:", error?.response?.status || "network error");
 
               showError("Failed to cancel appointment.");
             }
