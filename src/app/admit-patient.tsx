@@ -81,7 +81,7 @@ export default function AdmitPatient() {
 
         setOccupiedSemiBeds(semi);
       } catch (error) {
-        console.log(error);
+        console.warn("Request failed:", error?.response?.status || "network error");
       }
     }
 
@@ -246,7 +246,7 @@ export default function AdmitPatient() {
         router.replace("/(doctor-tabs)/patients");
       }, 1200);
     } catch (error) {
-      console.log(error);
+      console.warn("Request failed:", error?.response?.status || "network error");
 
       showError("Failed to admit patient.");
 
