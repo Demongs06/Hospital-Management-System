@@ -22,7 +22,7 @@ export default function DoctorDashboard() {
       setAppointments(data.filter((item: any) => item.doctorId === currentUser.doctorId).sort((a: any, b: any) => dateTime(a) - dateTime(b)));
     }).catch((error) => console.warn("Unable to load doctor dashboard:", error?.response?.status || "network error")).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []), []);
+  }, []));
 
   const today = dateKey(new Date());
   const todayVisits = appointments.filter((item) => item.date === today);
