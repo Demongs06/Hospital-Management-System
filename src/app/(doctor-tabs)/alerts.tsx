@@ -27,7 +27,7 @@ export default function DoctorAlertsScreen() {
   }, []), []);
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
-      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HARBOR HEALTH · CLINICIAN</Text>
+      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS · CLINICIAN</Text>
       <Text style={{ color: colors.ink, fontSize: 29, fontWeight: "700", marginTop: 9 }}>Alerts</Text>
       <Text style={{ color: colors.muted, fontSize: 14, marginTop: 5, marginBottom: 22 }}>Stay on top of what matters.</Text>
       <View style={{ backgroundColor: colors.white, borderRadius: 15, borderWidth: 1, borderColor: colors.line, padding: 14, flexDirection: "row", alignItems: "center", marginBottom: 20 }}>
