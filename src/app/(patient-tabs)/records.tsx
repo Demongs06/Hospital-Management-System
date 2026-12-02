@@ -23,7 +23,7 @@ export default function PatientRecordsScreen() {
   }, []), []);
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
-      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HARBOR HEALTH</Text>
+      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS</Text>
       <Text style={{ color: colors.ink, fontSize: 29, fontWeight: "700", marginTop: 9 }}>Your records</Text>
       <Text style={{ color: colors.muted, fontSize: 14, marginTop: 5, marginBottom: 22 }}>Your admission and completed visit history.</Text>
       {loading ? <ActivityIndicator color={colors.teal} style={{ marginTop: 30 }} /> : <>
