@@ -87,7 +87,7 @@ export default function AddAppointment() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#F4F7F6" }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <NavigationHeader title="Book a visit" showBack />
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingBottom: 40 }}>
-        <Text style={{ color: "#008F83", fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HARBOR HEALTH</Text>
+        <Text style={{ color: "#008F83", fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS</Text>
         <Text style={{ color: "#183D3E", fontSize: 27, fontWeight: "700", marginTop: 8 }}>Book a visit</Text>
         <Text style={{ color: "#718887", fontSize: 13, marginTop: 5, marginBottom: 20 }}>A little time for your health.</Text>
         {selectedDoctor ? <View style={{ backgroundColor: "#183F40", borderRadius: 17, padding: 16, marginBottom: 16 }}>
