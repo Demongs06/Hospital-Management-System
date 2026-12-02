@@ -74,19 +74,19 @@ export default function PatientDashboard() {
 
       setAppointments(myAppointments);
 
-      const today = new Date().toISOString().split("T")[0];
+      const appointmentDateTime = (item) =>
+        new Date(item.date + "T" + item.time + ":00+05:30").getTime();
 
       const upcomingAppointments = myAppointments.filter(
-        (item) => item.date >= today && item.status === "Scheduled",
+        (item) => item.status === "Scheduled" && appointmentDateTime(item) > Date.now(),
       );
 
-      upcomingAppointments.sort((a, b) => new Date(a.date) - new Date(b.date));
+      upcomingAppointments.sort((a, b) => appointmentDateTime(a) - appointmentDateTime(b));
 
       setNextAppointment(upcomingAppointments[0] || null);
 
       setStats({
-        scheduled: myAppointments.filter((item) => item.status === "Scheduled")
-          .length,
+        scheduled: upcomingAppointments.length,
 
         completed: myAppointments.filter((item) => item.status === "Completed")
           .length,
@@ -422,7 +422,7 @@ export default function PatientDashboard() {
                 </Text>
               </View>
             ) : (
-              appointments
+              [...appointments]
                 .sort(
                   (a, b) =>
                     new Date(`${b.date} ${b.time}`) -
