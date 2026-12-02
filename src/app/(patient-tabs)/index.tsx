@@ -81,7 +81,9 @@ export default function PatientDashboard() {
         (item) => item.status === "Scheduled" && appointmentDateTime(item) > Date.now(),
       );
 
-      upcomingAppointments.sort((a, b) => appointmentDateTime(a) - appointmentDateTime(b));
+      upcomingAppointments.sort(
+        (a, b) => appointmentDateTime(a) - appointmentDateTime(b),
+      );
 
       setNextAppointment(upcomingAppointments[0] || null);
 
