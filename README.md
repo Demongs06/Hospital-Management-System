@@ -41,6 +41,18 @@ This command will move the starter code to the **app-example** directory and cre
 - If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
 - Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
 
+## Validation and production bundle export
+
+Install the locked dependencies, run lint, and export the Android, iOS, and web JavaScript bundles:
+
+```bash
+npm ci
+npm run lint
+npx expo export --platform all --output-dir dist
+```
+
+The Expo export creates production JavaScript bundles and assets. It does not replace an EAS native Android/iOS build.
+
 ## Learn more
 
 To learn more about developing your project with Expo, look at the following resources:

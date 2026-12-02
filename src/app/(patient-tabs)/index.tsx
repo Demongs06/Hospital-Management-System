@@ -3,18 +3,14 @@ import {
   ScrollView,
   ActivityIndicator,
   Text,
-  ImageBackground,
+  Pressable,
 } from "react-native";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, router } from "expo-router";
 
-import ScreenTitle from "@/components/ScreenTitle";
-
-import DashboardCard from "@/components/DashboardCard";
-
-import Section from "@/components/Section";
+import { Ionicons } from "@expo/vector-icons";
 
 import {
   getAppointments,
@@ -25,14 +21,13 @@ import { getUser } from "@/storage/authStorage";
 
 import { getPatients } from "@/services/patientService";
 
-import CustomButton from "@/components/CustomButton";
-
 import { showSuccess, showError } from "@/services/toastService";
 
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 export default function PatientDashboard() {
   const [user, setUser] = useState(null);
+  const scrollRef = useRef<ScrollView | null>(null);
 
   const [appointments, setAppointments] = useState([]);
 
@@ -74,19 +69,22 @@ export default function PatientDashboard() {
 
       setAppointments(myAppointments);
 
-      const today = new Date().toISOString().split("T")[0];
+      const appointmentDateTime = (item) =>
+        new Date(item.date + "T" + item.time + ":00+05:30").getTime();
 
       const upcomingAppointments = myAppointments.filter(
-        (item) => item.date >= today && item.status === "Scheduled",
+        (item) =>
+          item.status === "Scheduled" && appointmentDateTime(item) > Date.now(),
       );
 
-      upcomingAppointments.sort((a, b) => new Date(a.date) - new Date(b.date));
+      upcomingAppointments.sort(
+        (a, b) => appointmentDateTime(a) - appointmentDateTime(b),
+      );
 
       setNextAppointment(upcomingAppointments[0] || null);
 
       setStats({
-        scheduled: myAppointments.filter((item) => item.status === "Scheduled")
-          .length,
+        scheduled: upcomingAppointments.length,
 
         completed: myAppointments.filter((item) => item.status === "Completed")
           .length,
@@ -139,393 +137,157 @@ export default function PatientDashboard() {
     setDialogVisible(true);
   }
 
-  return (
-    <ImageBackground
-      source={{
-        uri: "https://plus.unsplash.com/premium_photo-1726862445541-5032bb3ec5f7?q=80&w=416&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      }}
-      resizeMode="cover"
-      style={{
-        flex: 1,
-      }}
-    >
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: "#ffffff99",
-        }}
-      >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            padding: 20,
-            paddingBottom: 40,
-          }}
-        >
-          <ScreenTitle title="Patient Dashboard" />
-          <View
-            style={{
-              backgroundColor: "#2563eb",
-              borderRadius: 28,
-              padding: 24,
-              marginBottom: 20,
-              elevation: 6,
-              shadowColor: "#000",
-              shadowOpacity: 0.15,
-              shadowRadius: 10,
-            }}
-          >
-            <Text
-              style={{
-                color: "#dbeafe",
-                fontSize: 16,
-              }}
-            >
-              👋 Welcome
-            </Text>
-
-            <Text
-              style={{
-                color: "#fff",
-                fontSize: 30,
-                fontWeight: "700",
-                marginTop: 6,
-              }}
-            >
-              {user?.name}
-            </Text>
-
-            <Text
-              style={{
-                color: "#dbeafe",
-                fontSize: 15,
-                marginTop: 10,
-              }}
-            >
-              {stats.scheduled > 0
-                ? `You have ${stats.scheduled} upcoming appointment${stats.scheduled > 1 ? "s" : ""}.`
-                : "No upcoming appointments today."}
-            </Text>
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              marginBottom: 10,
-            }}
-          >
-            <DashboardCard
-              title="🟡 Scheduled"
-              count={stats.scheduled}
-              color="#f59e0bb3"
-            />
-
-            <DashboardCard
-              title="🟢 Completed"
-              count={stats.completed}
-              color="#22c55eb3"
-            />
-          </View>
-
-          <View
-            style={{
-              marginBottom: 10,
-            }}
-          >
-            <DashboardCard
-              title="🔴 Cancelled"
-              count={stats.cancelled}
-              color="#dc2626b3"
-              marginTop={10}
-              fullWidth
-            />
-          </View>
-          <Section title="Current Admission">
-            {admission ? (
-              <View style={{ backgroundColor: "#fff", borderRadius: 22, padding: 20, marginBottom: 18, borderLeftWidth: 6, borderLeftColor: "#16a34a", elevation: 4 }}>
-                <Text style={{ fontSize: 20, fontWeight: "700", color: "#14532d" }}>You are currently admitted</Text>
-                <Text style={{ marginTop: 12, color: "#334155", fontSize: 15 }}>🏥 Room: {admission.roomNo} ({admission.roomType})</Text>
-                {admission.bedNo ? <Text style={{ marginTop: 5, color: "#334155", fontSize: 15 }}>🛏️ Bed: {admission.bedNo}</Text> : null}
-                <Text style={{ marginTop: 5, color: "#334155", fontSize: 15 }}>🩺 Doctor: Dr. {admission.doctorName}</Text>
-                <Text style={{ marginTop: 5, color: "#64748b", fontSize: 14 }}>Admission date: {admission.admissionDate}</Text>
-              </View>
-            ) : (
-              <View style={{ backgroundColor: "#fff", borderRadius: 18, padding: 16, marginBottom: 18 }}>
-                <Text style={{ color: "#64748b" }}>You are not currently admitted.</Text>
-              </View>
-            )}
-          </Section>
-          <Section title="Upcoming Appointment">
-            {nextAppointment ? (
-              <View
-                style={{
-                  backgroundColor: "#fff",
-                  borderRadius: 22,
-                  padding: 20,
-                  elevation: 5,
-                  shadowColor: "#000",
-                  shadowOpacity: 0.08,
-                  shadowRadius: 8,
-                  borderLeftWidth: 6,
-                  borderLeftColor: "#2563eb",
-                }}
-              >
-                <Text
-                  style={{
-                    color: "#64748b",
-                    fontWeight: "600",
-                    marginBottom: 10,
-                  }}
-                >
-                  🩺 Next Consultation
-                </Text>
-
-                <Text
-                  style={{
-                    fontSize: 22,
-                    fontWeight: "700",
-                    color: "#0f172a",
-                  }}
-                >
-                  Dr. {nextAppointment.doctor}
-                </Text>
-
-                <Text
-                  style={{
-                    marginTop: 12,
-                    color: "#475569",
-                    fontSize: 15,
-                  }}
-                >
-                  📅 {nextAppointment.date}
-                </Text>
-
-                <Text
-                  style={{
-                    marginTop: 4,
-                    color: "#475569",
-                    fontSize: 15,
-                  }}
-                >
-                  🕒 {nextAppointment.time}
-                </Text>
-
-                <View
-                  style={{
-                    alignSelf: "flex-start",
-                    marginTop: 18,
-                    backgroundColor: "#fef3c7",
-                    paddingHorizontal: 14,
-                    paddingVertical: 8,
-                    borderRadius: 20,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontWeight: "700",
-                      color: "#a16207",
-                    }}
-                  >
-                    {nextAppointment.status}
-                  </Text>
-                </View>
-
-                <View
-                  style={{
-                    marginTop: 20,
-                  }}
-                >
-                  <CustomButton
-                    title="Cancel Appointment"
-                    backgroundColor="#dc2626"
-                    onPress={handleCancelAppointment}
-                  />
-                </View>
-              </View>
-            ) : (
-              <View
-                style={{
-                  backgroundColor: "#fff",
-                  borderRadius: 22,
-                  padding: 30,
-                  alignItems: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 60,
-                  }}
-                >
-                  📅
-                </Text>
-
-                <Text
-                  style={{
-                    marginTop: 12,
-                    fontSize: 20,
-                    fontWeight: "700",
-                    color: "#334155",
-                  }}
-                >
-                  No Upcoming Appointments
-                </Text>
-
-                <Text
-                  style={{
-                    marginTop: 8,
-                    color: "#64748b",
-                    textAlign: "center",
-                  }}
-                >
-                  Book an appointment to see it here.
-                </Text>
-              </View>
-            )}
-          </Section>
-          <Section title="Recent Appointments">
-            {appointments.length === 0 ? (
-              <View
-                style={{
-                  backgroundColor: "#fff",
-                  borderRadius: 22,
-                  padding: 30,
-                  alignItems: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 60,
-                  }}
-                >
-                  📅
-                </Text>
-
-                <Text
-                  style={{
-                    marginTop: 12,
-                    fontSize: 20,
-                    fontWeight: "700",
-                    color: "#334155",
-                  }}
-                >
-                  No Appointments Yet
-                </Text>
-
-                <Text
-                  style={{
-                    marginTop: 8,
-                    color: "#64748b",
-                    textAlign: "center",
-                  }}
-                >
-                  Your appointment history will appear here.
-                </Text>
-              </View>
-            ) : (
-              appointments
-                .sort(
-                  (a, b) =>
-                    new Date(`${b.date} ${b.time}`) -
-                    new Date(`${a.date} ${a.time}`),
-                )
-                .slice(0, 5)
-                .map((appointment) => (
-                  <View
-                    key={appointment.id}
-                    style={{
-                      backgroundColor: "#fff",
-                      borderRadius: 22,
-                      padding: 18,
-                      marginBottom: 18,
-                      elevation: 5,
-                      shadowColor: "#000",
-                      shadowOpacity: 0.08,
-                      shadowRadius: 8,
-                      borderLeftWidth: 6,
-                      borderLeftColor:
-                        appointment.status === "Scheduled"
-                          ? "#2563eb"
-                          : appointment.status === "Completed"
-                            ? "#22c55e"
-                            : "#ef4444",
-                    }}
-                  >
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                      }}
-                    >
-                      <View
-                        style={{
-                          flex: 1,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 20,
-                            fontWeight: "700",
-                            color: "#0f172a",
-                          }}
-                        >
-                          🩺 Dr. {appointment.doctor}
-                        </Text>
-
-                        <Text
-                          style={{
-                            marginTop: 10,
-                            color: "#64748b",
-                          }}
-                        >
-                          📅 {appointment.date}
-                        </Text>
-
-                        <Text
-                          style={{
-                            marginTop: 3,
-                            color: "#64748b",
-                          }}
-                        >
-                          🕒 {appointment.time}
-                        </Text>
-                      </View>
-
-                      <View
-                        style={{
-                          backgroundColor:
-                            appointment.status === "Scheduled"
-                              ? "#dbeafe"
-                              : appointment.status === "Completed"
-                                ? "#dcfce7"
-                                : "#fee2e2",
-                          paddingHorizontal: 14,
-                          paddingVertical: 8,
-                          borderRadius: 20,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontWeight: "700",
-                            color:
-                              appointment.status === "Scheduled"
-                                ? "#2563eb"
-                                : appointment.status === "Completed"
-                                  ? "#15803d"
-                                  : "#dc2626",
-                          }}
-                        >
-                          {appointment.status}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                ))
-            )}
-          </Section>
-        </ScrollView>
+  const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening";
+  const formatDate = (value) => {
+    if (!value) return "";
+    const date = new Date(`${value}T00:00:00`);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric" });
+  };
+  const actionTile = (icon, label, onPress) => (
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ flex: 1, minHeight: 102, backgroundColor: "#FFFFFF", borderRadius: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, marginHorizontal: 4 }}>
+      <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: "#E2F2EE", alignItems: "center", justifyContent: "center", marginBottom: 10 }}>
+        <Ionicons name={icon} size={21} color="#008F83" />
       </View>
+      <Text style={{ color: "#183D3E", fontSize: 12, fontWeight: "600" }}>{label}</Text>
+    </Pressable>
+  );
 
+  return (
+    <View style={{ flex: 1, backgroundColor: "#F4F7F6" }}>
+      <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 18, paddingBottom: 32 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: "#008F83", fontSize: 11, fontWeight: "800", letterSpacing: 1.1 }}>HARBOR HEALTH</Text>
+            <Text style={{ color: "#183D3E", fontSize: 25, lineHeight: 32, fontWeight: "700", marginTop: 9 }}>{greeting}, {user?.name?.split(" ")[0] || "there"}</Text>
+            <Text style={{ color: "#718887", fontSize: 14, marginTop: 4 }}>Your care, all in one place.</Text>
+          </View>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginLeft: 10 }}>
+            <Ionicons name="notifications-outline" size={21} color="#183D3E" />
+          </View>
+        </View>
+
+        <View style={{ backgroundColor: "#183F40", borderRadius: 22, padding: 20, marginBottom: 25 }}>
+          <Text style={{ color: "#B9D9D3", fontSize: 10, fontWeight: "800", letterSpacing: 0.7 }}>YOUR NEXT VISIT</Text>
+          {nextAppointment ? (
+            <>
+              <Text style={{ color: "#FFFFFF", fontSize: 23, fontWeight: "700", marginTop: 12 }}>Dr. {nextAppointment.doctor}</Text>
+              <Text style={{ color: "#C1D6D3", fontSize: 13, marginTop: 5 }}>Upcoming consultation</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", marginTop: 17 }}>
+                <Ionicons name="calendar-outline" size={17} color="#C1E1DA" />
+                <Text style={{ color: "#FFFFFF", fontSize: 13, marginLeft: 8, marginRight: 18 }}>{formatDate(nextAppointment.date)}</Text>
+                <Ionicons name="time-outline" size={17} color="#C1E1DA" />
+                <Text style={{ color: "#FFFFFF", fontSize: 13, marginLeft: 8 }}>{nextAppointment.time}</Text>
+              </View>
+              <Pressable onPress={() => scrollRef.current?.scrollToEnd({ animated: true })} accessibilityRole="button" style={{ backgroundColor: "#DDF1EB", borderRadius: 12, minHeight: 42, paddingHorizontal: 14, marginTop: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <Text style={{ color: "#183F40", fontWeight: "700", fontSize: 13 }}>View appointment</Text>
+                <Ionicons name="arrow-forward" size={19} color="#183F40" />
+              </Pressable>
+              <Pressable onPress={handleCancelAppointment} accessibilityRole="button" style={{ alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 2, marginTop: 6 }}>
+                <Text style={{ color: "#D5E7E3", fontSize: 12, fontWeight: "600" }}>Cancel appointment</Text>
+              </Pressable>
+            </>
+          ) : (
+            <>
+              <Text style={{ color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginTop: 12 }}>No upcoming visits</Text>
+              <Text style={{ color: "#C1D6D3", fontSize: 13, marginTop: 6, lineHeight: 19 }}>Book an appointment and your next visit will appear here.</Text>
+              <Pressable onPress={() => router.push("/(patient-tabs)/add-appointment")} accessibilityRole="button" style={{ backgroundColor: "#DDF1EB", borderRadius: 12, minHeight: 42, paddingHorizontal: 14, marginTop: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <Text style={{ color: "#183F40", fontWeight: "700", fontSize: 13 }}>Book an appointment</Text>
+                <Ionicons name="arrow-forward" size={19} color="#183F40" />
+              </Pressable>
+            </>
+          )}
+        </View>
+
+        <Text style={{ color: "#183D3E", fontSize: 20, fontWeight: "700", marginBottom: 14 }}>How can we help?</Text>
+        <View style={{ flexDirection: "row", marginHorizontal: -4, marginBottom: 26 }}>
+          {actionTile("search-outline", "Find a doctor", () => router.push("/(patient-tabs)/add-appointment"))}
+          {actionTile("calendar-outline", "Appointments", () => scrollRef.current?.scrollToEnd({ animated: true }))}
+          {actionTile("person-outline", "My profile", () => router.push("/(patient-tabs)/profile"))}
+        </View>
+
+        <Text style={{ color: "#183D3E", fontSize: 20, fontWeight: "700", marginBottom: 14 }}>Your health hub</Text>
+        <Pressable onPress={() => scrollRef.current?.scrollToEnd({ animated: true })} accessibilityRole="button" style={{ backgroundColor: "#FFFFFF", borderRadius: 18, padding: 14, flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
+          <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: "#EDF0FC", alignItems: "center", justifyContent: "center" }}>
+            <Ionicons name="document-text-outline" size={23} color="#536FCE" />
+          </View>
+          <View style={{ flex: 1, marginLeft: 14 }}>
+            <Text style={{ color: "#183D3E", fontSize: 14, fontWeight: "700" }}>Your records, connected</Text>
+            <Text style={{ color: "#718887", fontSize: 11, marginTop: 5 }}>Appointments, admission & visit history</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={19} color="#718887" />
+        </Pressable>
+
+        <View style={{ backgroundColor: "#E2F2EE", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", marginBottom: 25 }}>
+          <Ionicons name="heart-outline" size={23} color="#008F83" />
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <Text style={{ color: "#183D3E", fontSize: 12, fontWeight: "700" }}>Need a hand?</Text>
+            <Text style={{ color: "#718887", fontSize: 11, marginTop: 3 }}>Our care team is here for you.</Text>
+          </View>
+          <Text style={{ color: "#008F83", fontSize: 12, fontWeight: "700" }}>Get help</Text>
+        </View>
+
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+          <Text style={{ color: "#183D3E", fontSize: 20, fontWeight: "700" }}>Your appointments</Text>
+          <Text style={{ color: "#718887", fontSize: 11 }}>{appointments.length} total</Text>
+        </View>
+        <View style={{ flexDirection: "row", marginBottom: 18 }}>
+          {[
+            { label: "Upcoming", count: stats.scheduled, color: "#008F83" },
+            { label: "Completed", count: stats.completed, color: "#39866C" },
+            { label: "Cancelled", count: stats.cancelled, color: "#B66B68" },
+          ].map((item, index) => (
+            <View key={item.label} style={{ flex: 1, backgroundColor: "#FFFFFF", borderRadius: 14, paddingVertical: 13, paddingHorizontal: 9, marginRight: index === 2 ? 0 : 8 }}>
+              <Text style={{ color: item.color, fontSize: 20, fontWeight: "700" }}>{item.count}</Text>
+              <Text style={{ color: "#718887", fontSize: 10, marginTop: 4 }}>{item.label}</Text>
+            </View>
+          ))}
+        </View>
+
+        <Text style={{ color: "#183D3E", fontSize: 16, fontWeight: "700", marginBottom: 11 }}>Current admission</Text>
+        {admission ? (
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 17, padding: 16, marginBottom: 18, borderLeftWidth: 4, borderLeftColor: "#39866C" }}>
+            <Text style={{ color: "#183D3E", fontSize: 16, fontWeight: "700" }}>You are currently admitted</Text>
+            <Text style={{ color: "#536C6B", fontSize: 13, marginTop: 10 }}>Room: {admission.roomNo} ({admission.roomType})</Text>
+            {admission.bedNo ? <Text style={{ color: "#536C6B", fontSize: 13, marginTop: 5 }}>Bed: {admission.bedNo}</Text> : null}
+            <Text style={{ color: "#536C6B", fontSize: 13, marginTop: 5 }}>Doctor: Dr. {admission.doctorName}</Text>
+            <Text style={{ color: "#718887", fontSize: 12, marginTop: 5 }}>Admission date: {admission.admissionDate}</Text>
+          </View>
+        ) : (
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 15, marginBottom: 18 }}>
+            <Text style={{ color: "#718887", fontSize: 13 }}>You are not currently admitted.</Text>
+          </View>
+        )}
+
+        <Text style={{ color: "#183D3E", fontSize: 16, fontWeight: "700", marginBottom: 11 }}>Recent appointments</Text>
+        {appointments.length === 0 ? (
+          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 17, padding: 22, alignItems: "center", marginBottom: 15 }}>
+            <Ionicons name="calendar-outline" size={32} color="#8AA5A1" />
+            <Text style={{ color: "#183D3E", fontSize: 15, fontWeight: "700", marginTop: 10 }}>No appointments yet</Text>
+            <Text style={{ color: "#718887", fontSize: 12, marginTop: 5, textAlign: "center" }}>Your appointment history will appear here.</Text>
+          </View>
+        ) : (
+          [...appointments].sort((a, b) => new Date(b.date + "T" + b.time + ":00+05:30") - new Date(a.date + "T" + a.time + ":00+05:30")).slice(0, 5).map((appointment) => {
+            const statusColor = appointment.status === "Scheduled" ? "#008F83" : appointment.status === "Completed" ? "#39866C" : "#B66B68";
+            const statusBackground = appointment.status === "Scheduled" ? "#E2F2EE" : appointment.status === "Completed" ? "#E8F3EC" : "#F8ECEB";
+            return (
+              <View key={appointment.id} style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 15, marginBottom: 11 }}>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                  <Text style={{ color: "#183D3E", fontSize: 15, fontWeight: "700", flex: 1 }}>Dr. {appointment.doctor}</Text>
+                  <View style={{ backgroundColor: statusBackground, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 }}>
+                    <Text style={{ color: statusColor, fontSize: 10, fontWeight: "700" }}>{appointment.status}</Text>
+                  </View>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
+                  <Ionicons name="calendar-outline" size={15} color="#718887" />
+                  <Text style={{ color: "#718887", fontSize: 12, marginLeft: 7 }}>{formatDate(appointment.date)}</Text>
+                  <Ionicons name="time-outline" size={15} color="#718887" style={{ marginLeft: 15 }} />
+                  <Text style={{ color: "#718887", fontSize: 12, marginLeft: 7 }}>{appointment.time}</Text>
+                </View>
+              </View>
+            );
+          })
+        )}
+      </ScrollView>
       <ConfirmationDialog
         visible={dialogVisible}
         title="Cancel Appointment"
@@ -554,6 +316,6 @@ export default function PatientDashboard() {
           }
         }}
       />
-    </ImageBackground>
+    </View>
   );
 }

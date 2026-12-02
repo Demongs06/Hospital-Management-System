@@ -49,14 +49,20 @@ async function loadDashboard() {
       );
       setAppointments(myAppointments);
 
-      const today = new Date().toISOString().split("T")[0];
+      const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+      }).format(new Date());
+      const appointmentDateTime = (appointment) =>
+        new Date(appointment.date + "T" + appointment.time + ":00+05:30").getTime();
 
       setStats({
         today: myAppointments.filter(
           (appointment) => appointment.date === today,
         ).length,
         upcoming: myAppointments.filter(
-          (appointment) => appointment.status === "Scheduled",
+          (appointment) =>
+            appointment.status === "Scheduled" &&
+            appointmentDateTime(appointment) > Date.now(),
         ).length,
         completed: myAppointments.filter(
           (appointment) => appointment.status === "Completed",
