@@ -21,3 +21,5 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=low
       - run: npm run lint
+      - name: Build Expo bundles
+        run: npx expo export --platform all --output-dir dist
