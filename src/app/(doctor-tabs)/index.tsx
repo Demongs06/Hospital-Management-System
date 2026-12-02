@@ -35,7 +35,7 @@ export default function DoctorDashboard() {
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 22 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HARBOR HEALTH · CLINICIAN</Text>
+          <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS · CLINICIAN</Text>
           <Text style={{ color: colors.ink, fontSize: 27, fontWeight: "700", marginTop: 9 }}>Good morning, Dr. {user?.name?.split(" ")[0] || "Doctor"}</Text>
           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 5 }}>Your care overview for today.</Text>
         </View>
