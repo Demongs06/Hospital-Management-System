@@ -20,7 +20,7 @@ export default function PatientRecordsScreen() {
       setVisits(appointments.filter((item: any) => item.patientUserId === user.patientUserId && item.status === "Completed").sort((a: any, b: any) => new Date(b.date + "T" + b.time + ":00+05:30").getTime() - new Date(a.date + "T" + a.time + ":00+05:30").getTime()));
     }).catch((error) => console.warn("Unable to load records:", error?.response?.status || "network error")).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []), []);
+  }, []));
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
       <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS</Text>
