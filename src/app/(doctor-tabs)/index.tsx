@@ -34,11 +34,11 @@ export default function DoctorDashboard() {
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 22 }}>
-        <View style={{ flex: 1 }}>
+        <Pressable onPress={() => router.push("/(doctor-tabs)/profile")} accessibilityRole="button" accessibilityLabel="Open doctor profile" style={{ flex: 1 }}>
           <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS · CLINICIAN</Text>
           <Text style={{ color: colors.ink, fontSize: 27, fontWeight: "700", marginTop: 9 }}>Good morning, Dr. {user?.name?.split(" ")[0] || "Doctor"}</Text>
           <Text style={{ color: colors.muted, fontSize: 13, marginTop: 5 }}>Your care overview for today.</Text>
-        </View>
+        </Pressable>
         <Pressable onPress={() => router.push("/(doctor-tabs)/alerts")} accessibilityRole="button" accessibilityLabel="Open alerts" style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" }}><Ionicons name="notifications-outline" size={21} color={colors.ink} /></Pressable>
       </View>
       {loading ? <ActivityIndicator color={colors.teal} style={{ marginTop: 40 }} /> : <>
