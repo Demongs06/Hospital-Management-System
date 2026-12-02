@@ -60,7 +60,9 @@ async function loadDashboard() {
           (appointment) => appointment.date === today,
         ).length,
         upcoming: myAppointments.filter(
-          (appointment) => appointment.status === "Scheduled" && appointmentDateTime(appointment) > Date.now(),
+          (appointment) =>
+            appointment.status === "Scheduled" &&
+            appointmentDateTime(appointment) > Date.now(),
         ).length,
         completed: myAppointments.filter(
           (appointment) => appointment.status === "Completed",
