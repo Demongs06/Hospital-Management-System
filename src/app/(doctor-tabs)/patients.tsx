@@ -30,7 +30,7 @@ export default function DoctorRecordsScreen() {
 
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
-      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HARBOR HEALTH · CLINICIAN</Text>
+      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS · CLINICIAN</Text>
       <Text style={{ color: colors.ink, fontSize: 29, fontWeight: "700", marginTop: 9 }}>Records</Text>
       <Text style={{ color: colors.muted, fontSize: 14, marginTop: 5, marginBottom: 20 }}>Patient information, connected.</Text>
       <View style={{ height: 48, borderRadius: 13, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, flexDirection: "row", alignItems: "center", paddingHorizontal: 14 }}>
