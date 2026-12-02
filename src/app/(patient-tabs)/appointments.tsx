@@ -20,7 +20,7 @@ export default function PatientVisitsScreen() {
   }, []), []);
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
-      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HARBOR HEALTH</Text>
+      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS</Text>
       <Text style={{ color: colors.ink, fontSize: 29, fontWeight: "700", marginTop: 9 }}>Your visits</Text>
       <Text style={{ color: colors.muted, fontSize: 14, marginTop: 5, marginBottom: 22 }}>Appointments and visit history.</Text>
       {loading ? <ActivityIndicator color={colors.teal} style={{ marginTop: 30 }} /> : appointments.length === 0 ? <View style={{ backgroundColor: colors.white, borderRadius: 18, padding: 25, alignItems: "center" }}><Ionicons name="calendar-outline" size={32} color={colors.muted} /><Text style={{ color: colors.ink, fontWeight: "700", marginTop: 10 }}>No visits yet</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 5, textAlign: "center" }}>Your appointments will appear here after you book.</Text></View> : appointments.map((item) => {
