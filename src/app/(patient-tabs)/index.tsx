@@ -61,7 +61,7 @@ export default function PatientDashboard() {
 
       const [allAppointments, patientRecords] = await Promise.all([getAppointments(), getPatients()]);
 
-      setAdmission(patientRecords.find((patient) => patient.status === "Admitted") || null);
+      setAdmission(patientRecords.find((patient) => patient.patientUserId === currentUser.patientUserId && patient.status === "Admitted") || null);
 
       const myAppointments = allAppointments.filter(
         (item) => item.patientUserId === currentUser.patientUserId,
