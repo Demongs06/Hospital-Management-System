@@ -68,7 +68,7 @@ export default function Schedule() {
 
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
-      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HARBOR HEALTH · CLINICIAN</Text>
+      <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS · CLINICIAN</Text>
       <Text style={{ color: colors.ink, fontSize: 29, fontWeight: "700", marginTop: 9 }}>Schedule</Text>
       <Text style={{ color: colors.muted, fontSize: 14, marginTop: 5, marginBottom: 20 }}>Your day, thoughtfully organized.</Text>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}><Text style={{ color: colors.ink, fontSize: 15, fontWeight: "700" }}>{new Date(selectedDate + "T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</Text><Pressable onPress={() => setSelectedDate(keyFor(new Date()))}><Text style={{ color: colors.teal, fontSize: 11, fontWeight: "700" }}>Today</Text></Pressable></View>
