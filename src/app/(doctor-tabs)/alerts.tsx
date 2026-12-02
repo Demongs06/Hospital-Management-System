@@ -24,7 +24,7 @@ export default function DoctorAlertsScreen() {
       ]);
     }).catch((error) => console.warn("Unable to load alerts:", error?.response?.status || "network error")).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []), []);
+  }, []));
   return <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingTop: 22, paddingBottom: 35 }}>
       <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS · CLINICIAN</Text>
