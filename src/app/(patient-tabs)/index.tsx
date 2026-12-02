@@ -35,7 +35,7 @@ import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 export default function PatientDashboard() {
   const [user, setUser] = useState(null);
-  const scrollRef = useRef(null);
+  const scrollRef = useRef<ScrollView | null>(null);
 
   const [appointments, setAppointments] = useState([]);
 
