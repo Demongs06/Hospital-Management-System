@@ -157,7 +157,7 @@ export default function PatientDashboard() {
       <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 18, paddingBottom: 32 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: "#008F83", fontSize: 11, fontWeight: "800", letterSpacing: 1.1 }}>HARBOR HEALTH</Text>
+            <Text style={{ color: "#008F83", fontSize: 11, fontWeight: "800", letterSpacing: 1.1 }}>HMS</Text>
             <Text style={{ color: "#183D3E", fontSize: 25, lineHeight: 32, fontWeight: "700", marginTop: 9 }}>{greeting}, {user?.name?.split(" ")[0] || "there"}</Text>
             <Text style={{ color: "#718887", fontSize: 14, marginTop: 4 }}>Your care, all in one place.</Text>
           </View>
@@ -190,7 +190,7 @@ export default function PatientDashboard() {
             <>
               <Text style={{ color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginTop: 12 }}>No upcoming visits</Text>
               <Text style={{ color: "#C1D6D3", fontSize: 13, marginTop: 6, lineHeight: 19 }}>Book an appointment and your next visit will appear here.</Text>
-              <Pressable onPress={() => router.push("/(patient-tabs)/add-appointment")} accessibilityRole="button" style={{ backgroundColor: "#DDF1EB", borderRadius: 12, minHeight: 42, paddingHorizontal: 14, marginTop: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+              <Pressable onPress={() => router.push("/(patient-tabs)/find-care")} accessibilityRole="button" style={{ backgroundColor: "#DDF1EB", borderRadius: 12, minHeight: 42, paddingHorizontal: 14, marginTop: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                 <Text style={{ color: "#183F40", fontWeight: "700", fontSize: 13 }}>Book an appointment</Text>
                 <Ionicons name="arrow-forward" size={19} color="#183F40" />
               </Pressable>
@@ -201,12 +201,12 @@ export default function PatientDashboard() {
         <Text style={{ color: "#183D3E", fontSize: 20, fontWeight: "700", marginBottom: 14 }}>How can we help?</Text>
         <View style={{ flexDirection: "row", marginHorizontal: -4, marginBottom: 26 }}>
           {actionTile("search-outline", "Find a doctor", () => router.push("/(patient-tabs)/add-appointment"))}
-          {actionTile("calendar-outline", "Appointments", () => scrollRef.current?.scrollToEnd({ animated: true }))}
+          {actionTile("calendar-outline", "Appointments", () => router.push("/(patient-tabs)/appointments"))}
           {actionTile("person-outline", "My profile", () => router.push("/(patient-tabs)/profile"))}
         </View>
 
         <Text style={{ color: "#183D3E", fontSize: 20, fontWeight: "700", marginBottom: 14 }}>Your health hub</Text>
-        <Pressable onPress={() => scrollRef.current?.scrollToEnd({ animated: true })} accessibilityRole="button" style={{ backgroundColor: "#FFFFFF", borderRadius: 18, padding: 14, flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
+        <Pressable onPress={() => router.push("/(patient-tabs)/records")} accessibilityRole="button" style={{ backgroundColor: "#FFFFFF", borderRadius: 18, padding: 14, flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
           <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: "#EDF0FC", alignItems: "center", justifyContent: "center" }}>
             <Ionicons name="document-text-outline" size={23} color="#536FCE" />
           </View>
