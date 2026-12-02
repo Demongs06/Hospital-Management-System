@@ -41,7 +41,7 @@ export default function DoctorAlertsScreen() {
           <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: colors.mint, alignItems: "center", justifyContent: "center" }}><Ionicons name={item.icon} size={18} color={colors.teal} /></View>
           <View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.ink, fontSize: 14, fontWeight: "700" }}>{item.title}</Text><Text style={{ color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }}>{item.body}</Text></View>
         </View>
-        <Pressable onPress={() => router.push(item.route)} accessibilityRole="button" style={{ marginTop: 14, flexDirection: "row", justifyContent: "flex-end", alignItems: "center" }}><Text style={{ color: colors.teal, fontSize: 12, fontWeight: "700" }}>{item.action}</Text><Ionicons name="arrow-forward" size={16} color={colors.teal} style={{ marginLeft: 6 }} /></Pressable>
+        <Pressable onPress={() => item.id.startsWith("appointment-") ? router.push("/(doctor-tabs)/schedule") : router.push("/(doctor-tabs)/patients")} accessibilityRole="button" style={{ marginTop: 14, flexDirection: "row", justifyContent: "flex-end", alignItems: "center" }}><Text style={{ color: colors.teal, fontSize: 12, fontWeight: "700" }}>{item.action}</Text><Ionicons name="arrow-forward" size={16} color={colors.teal} style={{ marginLeft: 6 }} /></Pressable>
       </View>)}
     </ScrollView>
   </View>;
