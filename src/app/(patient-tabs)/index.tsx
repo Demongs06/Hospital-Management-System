@@ -12,12 +12,6 @@ import { useFocusEffect, router } from "expo-router";
 
 import { Ionicons } from "@expo/vector-icons";
 
-import ScreenTitle from "@/components/ScreenTitle";
-
-import DashboardCard from "@/components/DashboardCard";
-
-import Section from "@/components/Section";
-
 import {
   getAppointments,
   updateAppointment,
@@ -26,8 +20,6 @@ import {
 import { getUser } from "@/storage/authStorage";
 
 import { getPatients } from "@/services/patientService";
-
-import CustomButton from "@/components/CustomButton";
 
 import { showSuccess, showError } from "@/services/toastService";
 
