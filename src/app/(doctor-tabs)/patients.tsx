@@ -19,7 +19,7 @@ export default function DoctorRecordsScreen() {
       if (active) setPatients(data.filter((item: any) => item.doctorId === user.doctorId).sort((a: any, b: any) => (a.status === "Admitted" ? -1 : 1) - (b.status === "Admitted" ? -1 : 1)));
     }).catch((error) => console.warn("Unable to load patient records:", error?.response?.status || "network error")).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []), []);
+  }, []));
 
   const filtered = useMemo(() => patients.filter((patient) => {
     const matchesStatus = filter === "All records" || (filter === "Admitted" ? patient.status === "Admitted" : patient.status !== "Admitted");
