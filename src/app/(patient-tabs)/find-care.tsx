@@ -31,7 +31,7 @@ export default function FindCareScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 22, paddingBottom: 32 }}>
-        <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HARBOR HEALTH</Text>
+        <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS</Text>
         <Text style={{ color: colors.ink, fontSize: 29, fontWeight: "700", marginTop: 9 }}>Find your care</Text>
         <Text style={{ color: colors.muted, fontSize: 14, marginTop: 5, marginBottom: 22 }}>The right specialist, close to you.</Text>
 
