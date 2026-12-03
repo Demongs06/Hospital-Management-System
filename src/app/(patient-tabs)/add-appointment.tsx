@@ -13,11 +13,14 @@ import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 const c = { bg: "#F4F8F6", ink: "#183F3C", muted: "#788D87", teal: "#087C69", mint: "#E2F3ED", line: "#DCE8E2", white: "#FFFFFF", pale: "#F0F6F3" };
 const dateKey = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
-const dayOptions = Array.from({ length: 7 }, (_, index) => { const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() + index); return date; });
 const prettyTime = (time: string) => { const [hour, minute] = time.split(":").map(Number); return new Date(2000, 0, 1, hour, minute).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }); };
 
 export default function BookVisitScreen() {
   const { doctorId } = useLocalSearchParams<{ doctorId?: string }>();
+  const dayOptions = useMemo(() => {
+    const [year, month, day] = dateKey(new Date()).split("-").map(Number);
+    return Array.from({ length: 7 }, (_, index) => new Date(Date.UTC(year, month - 1, day + index, 6)));
+  }, []);
   const [doctors, setDoctors] = useState<any[]>([]);
   const [selectedDoctorId, setSelectedDoctorId] = useState(String(doctorId || ""));
   const [selectedDate, setSelectedDate] = useState(dateKey(new Date()));
