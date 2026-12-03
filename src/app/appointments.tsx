@@ -9,12 +9,14 @@ import CustomButton from "@/components/CustomButton";
 import { useState, useEffect } from "react";
 
 import { getAppointments } from "@/services/appointmentService";
+import { showError } from "@/services/toastService";
 
 export default function Appointments() {
   const [appointments, setAppointments] = useState<any[]>([]);
 
 async function loadAppointments() {
-    const data = await getAppointments();
+    try {
+      const data = await getAppointments();
 
     const statusOrder: Record<string, number> = {
       Scheduled: 0,
@@ -37,7 +39,10 @@ async function loadAppointments() {
       return dateB.getTime() - dateA.getTime();
     });
 
-    setAppointments(data);
+      setAppointments(data);
+    } catch (error: any) {
+      showError(error?.response?.data?.message || "Unable to load appointments.");
+    }
   }
 
   useEffect(() => {
@@ -49,8 +54,11 @@ async function loadAppointments() {
 
   async function onRefresh() {
     setRefreshing(true);
-    await loadAppointments();
-    setRefreshing(false);
+    try {
+      await loadAppointments();
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   return (
