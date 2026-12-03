@@ -11,7 +11,7 @@ import {
 
 import { Dropdown } from "react-native-element-dropdown";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 
 import { router, useLocalSearchParams } from "expo-router";
 
@@ -34,7 +34,7 @@ export default function EditDetails() {
 
   const [disease, setDisease] = useState(data.disease);
 
-  const [doctors, setDoctors] = useState([]);
+  const [doctors, setDoctors] = useState<any[]>([]);
 
   const [doctorId, setDoctorId] = useState(data.doctorId || "");
 
@@ -42,13 +42,13 @@ export default function EditDetails() {
 
   const [bedNo, setBedNo] = useState(data.bedNo || "");
 
-  const [occupiedSemiBeds, setOccupiedSemiBeds] = useState({});
+  const [occupiedSemiBeds, setOccupiedSemiBeds] = useState<Record<string, string[]>>({});
 
   const currentRoom = (data.roomNo || "").match(/\d+/)?.[0] || "";
 
   const currentPrefix = currentRoom.charAt(0);
 
-  const floorMap = {
+  const floorMap: Record<string, string> = {
     "0": "General",
     "2": "ICU",
     "3": "Private",
@@ -63,7 +63,7 @@ export default function EditDetails() {
 
   const [roomNo, setRoomNo] = useState(currentRoom);
 
-  const [occupiedRooms, setOccupiedRooms] = useState([]);
+  const [occupiedRooms, setOccupiedRooms] = useState<string[]>([]);
 
   useEffect(() => {
     async function loadData() {
@@ -84,7 +84,7 @@ export default function EditDetails() {
 
       setOccupiedRooms(admitted.map((patient) => patient.roomNo));
 
-      const semi = {};
+      const semi: Record<string, string[]> = {};
 
       admitted.forEach((patient) => {
         if (patient.roomNo && patient.roomNo.startsWith("1")) {
@@ -104,7 +104,7 @@ export default function EditDetails() {
     loadData();
   }, []);
 
-  const roomConfig = {
+  const roomConfig: Record<string, { prefix: number; count: number } | { custom: true }> = {
     General: {
       prefix: 0,
       count: 50,
@@ -174,7 +174,7 @@ export default function EditDetails() {
     },
   ];
 
-  const currentFloor = roomConfig[selectedFloor] || roomConfig.General;
+  const currentFloor = (roomConfig[selectedFloor] || roomConfig.General) as { prefix: number; count: number };
 
   const rooms =
     selectedFloor === "Semi"
@@ -191,7 +191,7 @@ export default function EditDetails() {
 
   const occupiedBeds = occupiedSemiBeds[roomNo] || [];
 
-  function getFields() {
+  function getFields(): any[] {
     switch (params.type) {
       case "doctor":
         return [
@@ -238,7 +238,7 @@ export default function EditDetails() {
     }
   }
 
-  async function handleSubmit(values) {
+  async function handleSubmit(values: any = {}) {
     try {
       if (params.type === "patient") {
         if (params.role === "admin") {
@@ -262,7 +262,7 @@ export default function EditDetails() {
                 patient.roomNo === roomNo,
             );
 
-            const limit = roomNo <= "105" ? 2 : 3;
+            const limit = Number(roomNo) <= 105 ? 2 : 3;
 
             if (roomPatients.length >= limit) {
               showError("This room is already full.");
