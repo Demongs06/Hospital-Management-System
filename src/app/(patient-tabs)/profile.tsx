@@ -16,7 +16,6 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { getPatients } from "@/services/patientService";
 
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 
@@ -36,31 +35,20 @@ export default function PatientProfile() {
   const [permission, requestPermission] = useCameraPermissions();
 
   useEffect(() => {
-    async function loadPhoto() {
+    let active = true;
+    async function loadProfile() {
       try {
         const currentUser = await getUser();
-
-        const patients = await getPatients();
-
-        const currentPatient = patients.find(
-          (item: any) => item.patientUserId === currentUser.patientUserId,
-        );
-
-        setPatient(currentPatient);
-
-        if (currentPatient) {
-          const savedPhoto = await AsyncStorage.getItem(
-            `profilePhoto_${currentPatient.id}`,
-          );
-          if (savedPhoto) {
-            setPhoto(savedPhoto);
-          }
-        }
+        if (!active || !currentUser) return;
+        setPatient(currentUser);
+        const savedPhoto = await AsyncStorage.getItem(`profilePhoto_${currentUser.patientUserId}`);
+        if (active && savedPhoto) setPhoto(savedPhoto);
       } catch (error) {
-        console.log(error);
+        console.warn("Unable to load patient profile:", error);
       }
     }
-    loadPhoto();
+    void loadProfile();
+    return () => { active = false; };
   }, []);
 
   async function savePhoto(uri: string) {
@@ -68,7 +56,7 @@ export default function PatientProfile() {
       return;
     }
     setPhoto(uri);
-    await AsyncStorage.setItem(`profilePhoto_${patient.id}`, uri);
+    await AsyncStorage.setItem(`profilePhoto_${patient.patientUserId}`, uri);
   }
 
   async function pickImage() {
