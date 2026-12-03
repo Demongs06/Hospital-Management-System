@@ -25,7 +25,7 @@ export default function BookVisitScreen() {
   const [visitType, setVisitType] = useState<"In person" | "Video visit">("In person");
   const [slots, setSlots] = useState<string[]>([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
-  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [loadingSlots, setLoadingSlots] = useState(Boolean(doctorId));
   const [submitting, setSubmitting] = useState(false);
   const [dialogVisible, setDialogVisible] = useState(false);
   const [reminder, setReminder] = useState<any>(null);
@@ -41,7 +41,6 @@ export default function BookVisitScreen() {
   useEffect(() => {
     let active = true;
     if (!selectedDoctorId || !selectedDate) return () => { active = false; };
-    setLoadingSlots(true);
     getAvailableAppointmentSlots(selectedDoctorId, selectedDate)
       .then((available) => { if (active) setSlots(available); })
       .catch((error) => { if (active) { setSlots([]); showError(error?.response?.data?.message || "Unable to load available times."); } })
@@ -97,7 +96,7 @@ export default function BookVisitScreen() {
       <Text style={{ color: c.ink, fontSize: 15, fontWeight: "800", marginBottom: 10 }}>Choose your specialist</Text>
       {loadingDoctors ? <ActivityIndicator color={c.teal} style={{ marginVertical: 22 }} /> : doctors.map((doctor) => {
         const selected = String(doctor.id) === selectedDoctorId;
-        return <Pressable key={doctor.id} onPress={() => { setSelectedDoctorId(String(doctor.id)); setSelectedTime(""); setSlots([]); }} accessibilityRole="button" accessibilityState={{ selected }} style={{ backgroundColor: selected ? "#E6F4EF" : c.white, borderWidth: 1, borderColor: selected ? c.teal : c.line, borderRadius: 15, padding: 13, flexDirection: "row", alignItems: "center", marginBottom: 9 }}>
+        return <Pressable key={doctor.id} onPress={() => { setSelectedDoctorId(String(doctor.id)); setSelectedTime(""); setSlots([]); setLoadingSlots(true); }} accessibilityRole="button" accessibilityState={{ selected }} style={{ backgroundColor: selected ? "#E6F4EF" : c.white, borderWidth: 1, borderColor: selected ? c.teal : c.line, borderRadius: 15, padding: 13, flexDirection: "row", alignItems: "center", marginBottom: 9 }}>
           <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: selected ? c.teal : c.mint, alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={21} color={selected ? c.white : c.teal} /></View>
           <View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: c.ink, fontSize: 13, fontWeight: "800" }}>Dr. {doctor.name}</Text><Text style={{ color: c.muted, fontSize: 11, marginTop: 4 }}>{doctor.specialization || doctor.department || "General care"} · {doctor.qualification || "Specialist"}</Text></View>
           <Ionicons name={selected ? "checkmark-circle" : "ellipse-outline"} size={20} color={c.teal} />
@@ -118,7 +117,7 @@ export default function BookVisitScreen() {
         <View style={{ flexDirection: "row", gap: 7 }}>
           {dayOptions.map((date) => {
             const key = dateKey(date), selected = key === selectedDate;
-            return <Pressable key={key} onPress={() => { setSelectedDate(key); setSelectedTime(""); setSlots([]); }} accessibilityRole="button" accessibilityState={{ selected }} style={{ flex: 1, borderRadius: 11, paddingVertical: 10, alignItems: "center", backgroundColor: selected ? c.teal : c.pale, borderWidth: 1, borderColor: selected ? c.teal : c.line }}>
+            return <Pressable key={key} onPress={() => { setSelectedDate(key); setSelectedTime(""); setSlots([]); setLoadingSlots(true); }} accessibilityRole="button" accessibilityState={{ selected }} style={{ flex: 1, borderRadius: 11, paddingVertical: 10, alignItems: "center", backgroundColor: selected ? c.teal : c.pale, borderWidth: 1, borderColor: selected ? c.teal : c.line }}>
               <Text style={{ color: selected ? "#D6F1E8" : c.muted, fontSize: 9, fontWeight: "700" }}>{date.toLocaleDateString("en-IN", { weekday: "short" })}</Text>
               <Text style={{ color: selected ? c.white : c.ink, fontSize: 17, fontWeight: "800", marginTop: 4 }}>{date.getDate()}</Text>
             </Pressable>;
