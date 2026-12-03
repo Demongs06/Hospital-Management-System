@@ -21,7 +21,7 @@ export default function AppointmentDetails() {
     useCallback(() => {
       async function loadAppointment() {
         const appointments = await getAppointments();
-        const found = appointments.find((d) => d.id === id);
+        const found = appointments.find((d: any) => d.id === id);
         setAppointment(found);
       }
       loadAppointment();
