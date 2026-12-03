@@ -4,8 +4,8 @@ function DashboardCard({
   title,
   count,
   color,
-  marginTop,
-  marginBottom,
+  marginTop = 0,
+  marginBottom = 0,
   fullWidth = false,
 }) {
   return (
