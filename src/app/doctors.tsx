@@ -18,8 +18,12 @@ export default function Doctors() {
   const [doctors, setDoctors] = useState<any[]>([]);
 
 async function loadDoctors() {
-    const data = await getDoctors();
-    setDoctors(data);
+    try {
+      const data = await getDoctors();
+      setDoctors(data);
+    } catch (error: any) {
+      showError(error?.response?.data?.message || "Unable to load doctors.");
+    }
   }
 
   useEffect(() => {
@@ -31,8 +35,11 @@ async function loadDoctors() {
 
   async function onRefresh() {
     setRefreshing(true);
-    await loadDoctors();
-    setRefreshing(false);
+    try {
+      await loadDoctors();
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   const [dialogVisible, setDialogVisible] = useState(false);
