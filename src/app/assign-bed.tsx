@@ -38,7 +38,7 @@ export default function AssignBedScreen() {
   const bedsForRoom = useMemo(() => roomNo ? (semi && Number(roomNo) > 105 ? ["A", "B", "C"] : ["A", "B"]) : [], [roomNo, semi]);
   const roomOccupancy = (room: string) => occupancy.filter((item) => item.roomNo === room);
   const occupiedBeds = (room: string) => roomOccupancy(room).map((item) => item.bedNo || "A");
-  const isRoomFull = (room: string) => semi ? occupiedBeds(room).length >= (Number(room) <= 105 ? 2 : 3) : roomOccupancy(room).length > 0;
+  const isRoomFull = (room: string, semiRoom: boolean) => semiRoom ? occupiedBeds(room).length >= (Number(room) <= 105 ? 2 : 3) : roomOccupancy(room).length > 0;
 
   async function retryOccupancy() {
     setLoading(true);
@@ -86,7 +86,7 @@ export default function AssignBedScreen() {
           </Pressable>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 7 }}>
             {type.rooms.map((room) => {
-              const occupied = isRoomFull(room);
+              const occupied = isRoomFull(room, type.name === "Semi-private");
               const selected = roomNo === room && active;
               return <Pressable key={room} disabled={occupied || !appointmentData || appointmentData.status !== "Scheduled"} onPress={() => { setSelectedType(type.name); setRoomNo(room); setBedNo(""); }} accessibilityRole="button" accessibilityState={{ selected, disabled: occupied || !appointmentData || appointmentData.status !== "Scheduled" }} style={{ width: "18%", minHeight: 48, borderRadius: 9, borderWidth: 1, borderColor: selected ? c.teal : occupied ? "#E8D7D5" : c.line, backgroundColor: selected ? c.teal : occupied ? "#F8EEEE" : c.bg, alignItems: "center", justifyContent: "center" }}>
                 <Text style={{ color: selected ? c.white : occupied ? "#B66B68" : c.ink, fontSize: 11, fontWeight: "800" }}>{room}</Text>
