@@ -21,7 +21,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { showError } from "@/services/toastService";
 
-function DynamicForm({ fields, buttonText, onSubmit, onValuesChange, initialValues = {} }) {
+function DynamicForm({ fields, buttonText, onSubmit, onValuesChange = () => {}, initialValues = {} }) {
   const [formData, setFormData] = useState(initialValues);
 
   const [showDatePicker, setShowDatePicker] = useState(false);
