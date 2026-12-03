@@ -1,170 +1,151 @@
-import { Text, View, KeyboardAvoidingView, ScrollView, Platform } from "react-native";
-import NavigationHeader from "@/components/NavigationHeader";
-import DynamicForm from "@/components/DynamicForm";
-import { router, useLocalSearchParams } from "expo-router";
-import { createAppointment, getAppointments, getAvailableAppointmentSlots } from "@/services/appointmentService";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 import { nanoid } from "nanoid";
 import { getDoctors } from "@/services/doctorService";
-import { getUser } from "@/storage/authStorage";
-import { useState, useEffect } from "react";
-import { scheduleAppointmentTimeNotifications, scheduleReminderNotification } from "@/services/notificationService";
+import { createAppointment, getAppointments, getAvailableAppointmentSlots } from "@/services/appointmentService";
 import { getPatients } from "@/services/patientService";
+import { getUser } from "@/storage/authStorage";
+import { scheduleAppointmentTimeNotifications, scheduleReminderNotification } from "@/services/notificationService";
 import { showError } from "@/services/toastService";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 
-export default function AddAppointment() {
+const c = { bg: "#F4F8F6", ink: "#183F3C", muted: "#788D87", teal: "#087C69", mint: "#E2F3ED", line: "#DCE8E2", white: "#FFFFFF", pale: "#F0F6F3" };
+const dateKey = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+const dayOptions = Array.from({ length: 7 }, (_, index) => { const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() + index); return date; });
+const prettyTime = (time: string) => { const [hour, minute] = time.split(":").map(Number); return new Date(2000, 0, 1, hour, minute).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }); };
+
+export default function BookVisitScreen() {
   const { doctorId } = useLocalSearchParams<{ doctorId?: string }>();
   const [doctors, setDoctors] = useState<any[]>([]);
+  const [selectedDoctorId, setSelectedDoctorId] = useState(String(doctorId || ""));
+  const [selectedDate, setSelectedDate] = useState(dateKey(new Date()));
+  const [selectedTime, setSelectedTime] = useState("");
+  const [visitType, setVisitType] = useState<"In person" | "Video visit">("In person");
+  const [slots, setSlots] = useState<string[]>([]);
+  const [loadingDoctors, setLoadingDoctors] = useState(true);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [dialogVisible, setDialogVisible] = useState(false);
-  const [appointmentReminder, setAppointmentReminder] = useState<any>(null);
-  const [selectedDoctorId, setSelectedDoctorId] = useState("");
-  const [selectedDate, setSelectedDate] = useState("");
-  const [availableSlots, setAvailableSlots] = useState<string[]>([]);
+  const [reminder, setReminder] = useState<any>(null);
 
-  async function loadDoctors() {
-    try {
-      const data = await getDoctors();
-      setDoctors(doctorId ? data.filter((doctor: any) => String(doctor.id) === String(doctorId)) : data);
-    } catch (error: any) {
-      console.warn("Unable to load doctors:", error?.response?.status || "network error");
-    }
-  }
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    getDoctors().then((data) => { if (active) setDoctors(data); })
+      .catch((error) => console.warn("Unable to load doctors:", error?.response?.status || "network error"))
+      .finally(() => { if (active) setLoadingDoctors(false); });
+    return () => { active = false; };
+  }, []));
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the loader updates state after its API request.
-    void loadDoctors();
+    if (!doctorId) return;
+    setSelectedDoctorId(String(doctorId));
   }, [doctorId]);
 
   useEffect(() => {
     let active = true;
-    if (!selectedDoctorId || !selectedDate) return () => { active = false; };
+    setSelectedTime("");
+    if (!selectedDoctorId || !selectedDate) { setSlots([]); return () => { active = false; }; }
+    setLoadingSlots(true);
     getAvailableAppointmentSlots(selectedDoctorId, selectedDate)
-      .then((slots) => { if (active) setAvailableSlots(slots); })
-      .catch((error) => {
-        if (active) {
-          setAvailableSlots([]);
-          showError(error?.response?.data?.message || "Unable to load available appointment times.");
-        }
-      });
+      .then((available) => { if (active) setSlots(available); })
+      .catch((error) => { if (active) { setSlots([]); showError(error?.response?.data?.message || "Unable to load available times."); } })
+      .finally(() => { if (active) setLoadingSlots(false); });
     return () => { active = false; };
   }, [selectedDoctorId, selectedDate]);
 
-  async function handleBookAppointment(data: any) {
-    const user = await getUser();
-    const [appointments, patients] = await Promise.all([getAppointments(), getPatients()]);
-    const selectedDateTime = new Date(data.date + "T" + data.time);
-    if ((selectedDateTime.getTime() - Date.now()) / 60000 < 30) {
-      showError("Please select a future date and time.");
-      return false;
-    }
-    const existingScheduledAppointment = appointments.find((appointment: any) => {
-      if (appointment.patientUserId !== user.patientUserId || appointment.status !== "Scheduled") return false;
-      return new Date(appointment.date + "T" + appointment.time + ":00+05:30").getTime() > Date.now();
-    });
-    if (existingScheduledAppointment) {
-      showError("You already have a scheduled appointment.");
-      return false;
-    }
-    const patientHistory = patients.filter((patient: any) => patient.patientUserId === user.patientUserId)
-      .sort((a: any, b: any) => new Date(b.createdAt || b.admissionDate).getTime() - new Date(a.createdAt || a.admissionDate).getTime());
-    if (patientHistory[0]?.status === "Admitted") {
-      showError("You are currently admitted in the hospital. Please get discharged before booking another appointment.");
-      return false;
-    }
-    const doctorBusy = appointments.find((appointment: any) =>
-      appointment.doctorId === data.doctorId && appointment.date === data.date &&
-      appointment.time === data.time && appointment.status === "Scheduled");
-    if (doctorBusy) {
-      showError("The selected doctor already has an appointment at this time.");
-      return false;
-    }
-    return true;
+  const selectedDoctor = doctors.find((doctor) => String(doctor.id) === selectedDoctorId);
+  const groupedSlots = useMemo(() => ({
+    morning: slots.filter((time) => Number(time.slice(0, 2)) < 12),
+    afternoon: slots.filter((time) => Number(time.slice(0, 2)) >= 12 && Number(time.slice(0, 2)) < 17),
+    evening: slots.filter((time) => Number(time.slice(0, 2)) >= 17),
+  }), [slots]);
+
+  async function bookVisit() {
+    if (!selectedDoctor) { showError("Please select a doctor."); return; }
+    if (!selectedTime) { showError("Please select an available time."); return; }
+    setSubmitting(true);
+    try {
+      const user = await getUser();
+      const [appointments, patients] = await Promise.all([getAppointments(), getPatients()]);
+      const scheduled = appointments.find((item: any) => item.patientUserId === user.patientUserId && item.status === "Scheduled");
+      if (scheduled) { showError("You already have a scheduled appointment."); return; }
+      if (patients.some((item: any) => item.patientUserId === user.patientUserId && item.status === "Admitted")) {
+        showError("You must be discharged before booking another visit."); return;
+      }
+      const booked = appointments.some((item: any) => item.doctorId === selectedDoctor.id && item.date === selectedDate && item.time === selectedTime && item.status === "Scheduled");
+      if (booked) { showError("This time was just booked. Please choose another slot."); return; }
+      await createAppointment({
+        id: "APT-" + nanoid(8), patientUserId: user.patientUserId, patient: user.name,
+        patientEmail: user.email, age: user.age, gender: user.gender, phoneNo: user.phoneNo,
+        bloodGroup: user.bloodGroup, photo: user.photo, doctor: selectedDoctor.name,
+        doctorId: selectedDoctor.id, date: selectedDate, time: selectedTime,
+        visitType, status: "Scheduled",
+      });
+      try { await scheduleAppointmentTimeNotifications({ patient: user.name, doctor: selectedDoctor.name, date: selectedDate, time: selectedTime }); }
+      catch (error: any) { console.warn("Local appointment notification failed:", error?.message || "unknown error"); }
+      setReminder({ doctor: selectedDoctor.name, date: selectedDate, time: selectedTime });
+      setDialogVisible(true);
+    } catch (error: any) {
+      showError(error?.response?.data?.message || "Unable to book this visit.");
+    } finally { setSubmitting(false); }
   }
 
-  const selectedDoctor = doctors.find((doctor) => String(doctor.id) === String(selectedDoctorId || doctorId));
+  return <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingTop: 18, paddingBottom: 34 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 18 }}>
+        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back" style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: c.white, alignItems: "center", justifyContent: "center", marginRight: 11 }}><Ionicons name="arrow-back" size={19} color={c.ink} /></Pressable>
+        <View><Text style={{ color: c.teal, fontSize: 10, fontWeight: "800", letterSpacing: 1 }}>PATIENT PORTAL</Text><Text style={{ color: c.ink, fontSize: 25, fontWeight: "800", marginTop: 3 }}>Book a visit</Text></View>
+      </View>
+      <Text style={{ color: c.muted, fontSize: 13, marginBottom: 18 }}>A little time for your health.</Text>
 
-  return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#F4F7F6" }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <NavigationHeader title="Book a visit" showBack />
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingBottom: 40 }}>
-        <Text style={{ color: "#008F83", fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS</Text>
-        <Text style={{ color: "#183D3E", fontSize: 27, fontWeight: "700", marginTop: 8 }}>Book a visit</Text>
-        <Text style={{ color: "#718887", fontSize: 13, marginTop: 5, marginBottom: 20 }}>A little time for your health.</Text>
-        {selectedDoctor ? <View style={{ backgroundColor: "#183F40", borderRadius: 17, padding: 16, marginBottom: 16 }}>
-          <Text style={{ color: "#B9D9D3", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 }}>{selectedDoctor.specialization || selectedDoctor.department || "SPECIALIST"}</Text>
-          <Text style={{ color: "#FFFFFF", fontSize: 19, fontWeight: "700", marginTop: 7 }}>Dr. {selectedDoctor.name}</Text>
-          <Text style={{ color: "#C1D6D3", fontSize: 12, marginTop: 4 }}>{selectedDoctor.qualification || "Verified specialist"}</Text>
-        </View> : null}
-        <View style={{ backgroundColor: "#FFFFFF", borderRadius: 18, padding: 18, borderWidth: 1, borderColor: "#DCE7E4" }}>
-          <Text style={{ color: "#183D3E", fontSize: 17, fontWeight: "700", marginBottom: 5 }}>Visit details</Text>
-          <Text style={{ color: "#718887", fontSize: 12, marginBottom: 18 }}>Choose your specialist, date and available time.</Text>
-          <DynamicForm
-            onValuesChange={(name, value) => {
-              if (name === "doctorId") setSelectedDoctorId(value);
-              if (name === "date") setSelectedDate(value);
-              if (name === "doctorId" || name === "date") setAvailableSlots([]);
-            }}
-            buttonText="Confirm appointment"
-            fields={[
-              { name: "doctorId", placeholder: "Select Doctor", type: "doctor-select", options: doctors },
-              { name: "date", placeholder: "Appointment Date", type: "date" },
-              { name: "time", placeholder: "Appointment Time", type: "appointment-time", options: availableSlots },
-            ]}
-            onSubmit={async (data) => {
-              try {
-                const currentUser = await getUser();
-                if (!(await handleBookAppointment(data))) return;
-                const doctor = doctors.find((item) => item.id === data.doctorId);
-                if (!doctor) {
-                  showError("Please select a valid doctor.");
-                  return;
-                }
-                await createAppointment({
-                  id: "APT-" + nanoid(8),
-                  patientUserId: currentUser.patientUserId,
-                  patient: currentUser.name,
-                  patientEmail: currentUser.email,
-                  age: currentUser.age,
-                  gender: currentUser.gender,
-                  phoneNo: currentUser.phoneNo,
-                  bloodGroup: currentUser.bloodGroup,
-                  photo: currentUser.photo,
-                  doctor: doctor.name,
-                  doctorId: doctor.id,
-                  date: data.date,
-                  time: data.time,
-                  status: "Scheduled",
-                });
-                try {
-                  await scheduleAppointmentTimeNotifications({ patient: currentUser.name, doctor: doctor.name, date: data.date, time: data.time });
-                } catch (notificationError: any) {
-                  console.warn("Local appointment notification failed:", notificationError?.message || "unknown error");
-                }
-                setAppointmentReminder({ ...data, doctor: doctor.name });
-                setDialogVisible(true);
-              } catch (error: any) {
-                console.warn("Unable to book appointment:", error?.response?.status || "network error");
-                showError(error?.response?.data?.message || "Unable to book appointment.");
-              }
-            }}
-          />
+      <Text style={{ color: c.ink, fontSize: 15, fontWeight: "800", marginBottom: 10 }}>Choose your specialist</Text>
+      {loadingDoctors ? <ActivityIndicator color={c.teal} style={{ marginVertical: 22 }} /> : doctors.map((doctor) => {
+        const selected = String(doctor.id) === selectedDoctorId;
+        return <Pressable key={doctor.id} onPress={() => setSelectedDoctorId(String(doctor.id))} accessibilityRole="button" accessibilityState={{ selected }} style={{ backgroundColor: selected ? "#E6F4EF" : c.white, borderWidth: 1, borderColor: selected ? c.teal : c.line, borderRadius: 15, padding: 13, flexDirection: "row", alignItems: "center", marginBottom: 9 }}>
+          <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: selected ? c.teal : c.mint, alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={21} color={selected ? c.white : c.teal} /></View>
+          <View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: c.ink, fontSize: 13, fontWeight: "800" }}>Dr. {doctor.name}</Text><Text style={{ color: c.muted, fontSize: 11, marginTop: 4 }}>{doctor.specialization || doctor.department || "General care"} · {doctor.qualification || "Specialist"}</Text></View>
+          <Ionicons name={selected ? "checkmark-circle" : "ellipse-outline"} size={20} color={c.teal} />
+        </Pressable>;
+      })}
+
+      <View style={{ backgroundColor: c.white, borderRadius: 17, padding: 15, borderWidth: 1, borderColor: c.line, marginTop: 10, marginBottom: 13 }}>
+        <Text style={{ color: c.ink, fontSize: 15, fontWeight: "800" }}>Visit type</Text>
+        <Text style={{ color: c.muted, fontSize: 11, marginTop: 4, marginBottom: 12 }}>How would you like to meet your doctor?</Text>
+        <View style={{ flexDirection: "row", gap: 9 }}>
+          {(["In person", "Video visit"] as const).map((type) => <Pressable key={type} onPress={() => setVisitType(type)} accessibilityRole="button" accessibilityState={{ selected: visitType === type }} style={{ flex: 1, borderRadius: 12, padding: 12, backgroundColor: visitType === type ? c.mint : c.pale, borderWidth: 1, borderColor: visitType === type ? c.teal : c.line, flexDirection: "row", alignItems: "center", justifyContent: "center" }}><Ionicons name={type === "In person" ? "business-outline" : "videocam-outline"} size={17} color={c.teal} /><Text style={{ color: c.ink, fontSize: 11, fontWeight: "700", marginLeft: 6 }}>{type}</Text></Pressable>)}
         </View>
-        <Text style={{ color: "#718887", fontSize: 11, textAlign: "center", marginTop: 14 }}>You can review your appointment from Visits.</Text>
-      </ScrollView>
-      <ConfirmationDialog
-        visible={dialogVisible}
-        title="Appointment booked"
-        message="Would you like a reminder 10 minutes before your appointment?"
-        confirmText="Yes"
-        confirmColor="#008F83"
-        onCancel={() => { setDialogVisible(false); router.back(); }}
-        onConfirm={async () => {
-          try { await scheduleReminderNotification(appointmentReminder); }
-          catch (error: any) { console.warn("Unable to schedule reminder:", error?.message || "unknown error"); }
-          setDialogVisible(false);
-          router.back();
-        }}
-      />
-    </KeyboardAvoidingView>
-  );
+      </View>
+
+      <View style={{ backgroundColor: c.white, borderRadius: 17, padding: 15, borderWidth: 1, borderColor: c.line, marginBottom: 13 }}>
+        <Text style={{ color: c.ink, fontSize: 15, fontWeight: "800" }}>Select date</Text>
+        <Text style={{ color: c.muted, fontSize: 11, marginTop: 4, marginBottom: 13 }}>Choose a day that works for you.</Text>
+        <View style={{ flexDirection: "row", gap: 7 }}>
+          {dayOptions.map((date) => {
+            const key = dateKey(date), selected = key === selectedDate;
+            return <Pressable key={key} onPress={() => setSelectedDate(key)} accessibilityRole="button" accessibilityState={{ selected }} style={{ flex: 1, borderRadius: 11, paddingVertical: 10, alignItems: "center", backgroundColor: selected ? c.teal : c.pale, borderWidth: 1, borderColor: selected ? c.teal : c.line }}>
+              <Text style={{ color: selected ? "#D6F1E8" : c.muted, fontSize: 9, fontWeight: "700" }}>{date.toLocaleDateString("en-IN", { weekday: "short" })}</Text>
+              <Text style={{ color: selected ? c.white : c.ink, fontSize: 17, fontWeight: "800", marginTop: 4 }}>{date.getDate()}</Text>
+            </Pressable>;
+          })}
+        </View>
+      </View>
+
+      <View style={{ backgroundColor: c.white, borderRadius: 17, padding: 15, borderWidth: 1, borderColor: c.line }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Text style={{ color: c.ink, fontSize: 15, fontWeight: "800" }}>Available times</Text><Text style={{ color: c.muted, fontSize: 10 }}>{selectedDate}</Text></View>
+        {!selectedDoctorId ? <Text style={{ color: c.muted, fontSize: 12, marginTop: 14 }}>Select a specialist to see available times.</Text> : loadingSlots ? <ActivityIndicator color={c.teal} style={{ marginVertical: 20 }} /> : slots.length === 0 ? <Text style={{ color: c.muted, fontSize: 12, marginTop: 14 }}>No available times for this day. Try another date.</Text> : (["morning", "afternoon", "evening"] as const).map((period) => groupedSlots[period].length ? <View key={period} style={{ marginTop: 13 }}>
+          <Text style={{ color: c.muted, fontSize: 11, fontWeight: "700", textTransform: "capitalize", marginBottom: 8 }}>{period}</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {groupedSlots[period].map((time) => <Pressable key={time} onPress={() => setSelectedTime(time)} accessibilityRole="button" accessibilityState={{ selected: selectedTime === time }} style={{ minWidth: "29%", paddingVertical: 10, paddingHorizontal: 9, alignItems: "center", borderRadius: 10, backgroundColor: selectedTime === time ? c.teal : c.pale, borderWidth: 1, borderColor: selectedTime === time ? c.teal : c.line }}><Text style={{ color: selectedTime === time ? c.white : c.ink, fontSize: 11, fontWeight: "700" }}>{prettyTime(time)}</Text></Pressable>)}
+          </View>
+        </View> : null)}
+      </View>
+      <Pressable onPress={bookVisit} disabled={submitting || !selectedDoctor || !selectedTime} accessibilityRole="button" accessibilityState={{ disabled: submitting || !selectedDoctor || !selectedTime }} style={{ backgroundColor: submitting || !selectedDoctor || !selectedTime ? "#9BBEB3" : c.teal, borderRadius: 13, paddingVertical: 15, marginTop: 17, flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+        {submitting ? <ActivityIndicator color={c.white} /> : <><Text style={{ color: c.white, fontSize: 13, fontWeight: "800" }}>Confirm visit</Text><Ionicons name="arrow-forward" size={17} color={c.white} style={{ marginLeft: 9 }} /></>}
+      </Pressable>
+      <Text style={{ color: c.muted, fontSize: 10, textAlign: "center", marginTop: 10 }}>Your booking will appear in your visit records after it is completed or cancelled.</Text>
+    </ScrollView>
+    <ConfirmationDialog visible={dialogVisible} title="Visit booked" message="Would you like a reminder 10 minutes before your visit?" confirmText="Set reminder" confirmColor={c.teal} onCancel={() => { setDialogVisible(false); router.replace("/(patient-tabs)/index"); }} onConfirm={async () => { try { await scheduleReminderNotification(reminder); } catch (error: any) { console.warn("Unable to schedule reminder:", error?.message || "unknown error"); } setDialogVisible(false); router.replace("/(patient-tabs)/index"); }} />
+  </View>;
 }
