@@ -45,7 +45,7 @@ export default function Login() {
       } else {
         showError("Unknown user role");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.warn("Login failed:", error?.response?.status || "network error");
 
       if (error.response) {
