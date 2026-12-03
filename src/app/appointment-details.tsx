@@ -13,9 +13,9 @@ import { useCallback, useState } from "react";
 import { getAppointments } from "@/services/appointmentService";
 
 export default function AppointmentDetails() {
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id?: string }>();
 
-  const [appointment, setAppointment] = useState(null);
+  const [appointment, setAppointment] = useState<any>(null);
 
   useFocusEffect(
     useCallback(() => {
