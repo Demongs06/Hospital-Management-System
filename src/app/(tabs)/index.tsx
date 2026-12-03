@@ -34,7 +34,7 @@ export default function HomeScreen() {
 
   const [loading, setLoading] = useState(true);
 
-  const [activities, setActivities] = useState([]);
+  const [activities, setActivities] = useState<any[]>([]);
 
   const [userCount, setUserCount] = useState(0);
 
@@ -49,7 +49,7 @@ export default function HomeScreen() {
         getUsers(),
       ]);
 
-      const activity = [];
+      const activity: any[] = [];
 
       patients.forEach((patient) => {
         if (patient.createdAt) {
@@ -93,14 +93,14 @@ export default function HomeScreen() {
         }
       });
 
-      activity.sort((a, b) => new Date(b.time) - new Date(a.time));
+      activity.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime());
 
       setActivities(activity.slice(0, 5));
       setPatientCount(patients.length);
       setDoctorCount(doctors.length);
       setAppointmentCount(appointments.length);
       setUserCount(users.filter((user) => user.role === "patient").length);
-    } catch (error) {
+    } catch (error: any) {
       console.warn("Dashboard request failed:", error?.response?.status || "network error");
     } finally {
       setLoading(false);
