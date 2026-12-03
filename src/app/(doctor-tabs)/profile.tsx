@@ -23,13 +23,13 @@ import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { showSuccess, showError } from "@/services/toastService";
 
 export default function DoctorProfile() {
-  const [doctor, setDoctor] = useState(null);
+  const [doctor, setDoctor] = useState<any>(null);
 
-  const [photo, setPhoto] = useState(null);
+  const [photo, setPhoto] = useState<any>(null);
 
   const [showCamera, setShowCamera] = useState(false);
 
-  const cameraRef = useRef(null);
+  const cameraRef = useRef<any>(null);
 
   const [permission, requestPermission] = useCameraPermissions();
 
@@ -65,7 +65,7 @@ export default function DoctorProfile() {
     loadPhoto();
   }, []);
 
-  async function savePhoto(uri) {
+  async function savePhoto(uri: string) {
     if (!doctor) {
       return;
     }
