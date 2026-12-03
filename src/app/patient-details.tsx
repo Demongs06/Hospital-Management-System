@@ -34,20 +34,29 @@ export default function PatientDetails() {
   const [dialogVisible, setDialogVisible] = useState(false);
 
   useEffect(() => {
-    async function loadUser() {
-      setUser(await getUser());
-    }
-    loadUser();
+    let active = true;
+    getUser().then((currentUser) => {
+      if (active) setUser(currentUser);
+    }).catch(() => {
+      if (active) showError("Unable to load your account details.");
+    });
+    return () => { active = false; };
   }, []);
 
   useFocusEffect(
     useCallback(() => {
+      let active = true;
       async function loadPatient() {
-        const patients = await getPatients();
-        const found = patients.find((p: any) => p.id === id);
-        setPatient(found);
+        try {
+          const patients = await getPatients();
+          const found = patients.find((p: any) => p.id === id);
+          if (active) setPatient(found || null);
+        } catch (error: any) {
+          if (active) showError(error?.response?.data?.message || "Unable to load patient record.");
+        }
       }
-      loadPatient();
+      void loadPatient();
+      return () => { active = false; };
     }, [id]),
   );
 
