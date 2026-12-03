@@ -34,7 +34,7 @@ async function loadAppointments() {
       const dateA = new Date(`${a.date}T${a.time}`);
       const dateB = new Date(`${b.date}T${b.time}`);
 
-      return dateB.getTime() - dateA.getTime;
+      return dateB.getTime() - dateA.getTime();
     });
 
     setAppointments(data);
