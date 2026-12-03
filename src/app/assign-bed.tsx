@@ -23,12 +23,13 @@ export default function AssignBedScreen() {
   const [roomNo, setRoomNo] = useState("");
   const [bedNo, setBedNo] = useState("");
   const [loading, setLoading] = useState(true);
+  const [occupancyError, setOccupancyError] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let active = true;
-    getRoomOccupancy().then((data) => { if (active) setOccupancy(data); })
-      .catch((error) => showError(error?.response?.data?.message || "Unable to load room occupancy."))
+    getRoomOccupancy().then((data) => { if (active) { setOccupancy(data); setOccupancyError(false); } })
+      .catch((error) => { if (active) { setOccupancyError(true); showError(error?.response?.data?.message || "Unable to load room occupancy."); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [appointment]);
@@ -39,8 +40,21 @@ export default function AssignBedScreen() {
   const occupiedBeds = (room: string) => roomOccupancy(room).map((item) => item.bedNo || "A");
   const isRoomFull = (room: string) => semi ? occupiedBeds(room).length >= (Number(room) <= 105 ? 2 : 3) : roomOccupancy(room).length > 0;
 
+  async function retryOccupancy() {
+    setLoading(true);
+    try {
+      setOccupancy(await getRoomOccupancy());
+      setOccupancyError(false);
+    } catch (error: any) {
+      setOccupancyError(true);
+      showError(error?.response?.data?.message || "Unable to load room occupancy.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function confirmAssignment() {
-    if (!appointmentData || !roomNo || (semi && !bedNo)) { showError("Select an available room and bed."); return; }
+    if (!appointmentData || occupancyError || !roomNo || (semi && !bedNo)) { showError("Select an available room and bed."); return; }
     if (appointmentData.status !== "Scheduled") { showError("This appointment is no longer available for admission."); return; }
     setSaving(true);
     try {
@@ -49,7 +63,7 @@ export default function AssignBedScreen() {
       router.replace("/(doctor-tabs)/patients");
     } catch (error: any) {
       showError(error?.response?.data?.message || "Unable to assign this bed. Refresh availability and try again.");
-      try { setOccupancy(await getRoomOccupancy()); } catch { /* preserve the original booking error */ }
+      try { setOccupancy(await getRoomOccupancy()); setOccupancyError(false); } catch { setOccupancyError(true); /* preserve the original booking error */ }
     } finally { setSaving(false); }
   }
 
@@ -63,7 +77,7 @@ export default function AssignBedScreen() {
         <View style={{ flex: 1 }}><Text style={{ color: c.muted, fontSize: 10 }}>Patient</Text><Text style={{ color: c.ink, fontWeight: "800", fontSize: 13, marginTop: 4 }}>{appointmentData?.patient || "—"}</Text></View>
         <View style={{ flex: 1 }}><Text style={{ color: c.muted, fontSize: 10 }}>Diagnosis</Text><Text style={{ color: c.ink, fontWeight: "700", fontSize: 12, marginTop: 4 }}>{diagnosis || "—"}</Text></View>
       </View>
-      {loading ? <ActivityIndicator color={c.teal} style={{ marginVertical: 25 }} /> : roomTypes.map((type) => {
+      {loading ? <ActivityIndicator color={c.teal} style={{ marginVertical: 25 }} /> : occupancyError ? <View style={{ backgroundColor: c.white, borderRadius: 14, padding: 16, marginBottom: 12 }}><Text style={{ color: c.ink, fontWeight: "700", fontSize: 13 }}>Room availability is unavailable</Text><Text style={{ color: c.muted, fontSize: 11, marginTop: 5 }}>Refresh availability before assigning a bed.</Text><Pressable onPress={retryOccupancy} accessibilityRole="button" style={{ backgroundColor: c.teal, borderRadius: 10, padding: 12, alignItems: "center", marginTop: 12 }}><Text style={{ color: c.white, fontWeight: "800", fontSize: 12 }}>Retry availability</Text></Pressable></View> : roomTypes.map((type) => {
         const active = selectedType === type.name;
         return <View key={type.name} style={{ backgroundColor: c.white, borderRadius: 15, borderWidth: 1, borderColor: active ? c.teal : c.line, padding: 13, marginBottom: 11 }}>
           <Pressable onPress={() => { setSelectedType(type.name); setRoomNo(""); setBedNo(""); }} accessibilityRole="button" accessibilityState={{ selected: active }} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
@@ -74,17 +88,17 @@ export default function AssignBedScreen() {
             {type.rooms.map((room) => {
               const occupied = isRoomFull(room);
               const selected = roomNo === room && active;
-              return <Pressable key={room} disabled={occupied} onPress={() => { setSelectedType(type.name); setRoomNo(room); setBedNo(""); }} accessibilityRole="button" accessibilityState={{ selected, disabled: occupied }} style={{ width: "18%", minHeight: 48, borderRadius: 9, borderWidth: 1, borderColor: selected ? c.teal : occupied ? "#E8D7D5" : c.line, backgroundColor: selected ? c.teal : occupied ? "#F8EEEE" : c.bg, alignItems: "center", justifyContent: "center" }}>
+              return <Pressable key={room} disabled={occupied || !appointmentData || appointmentData.status !== "Scheduled"} onPress={() => { setSelectedType(type.name); setRoomNo(room); setBedNo(""); }} accessibilityRole="button" accessibilityState={{ selected, disabled: occupied || !appointmentData || appointmentData.status !== "Scheduled" }} style={{ width: "18%", minHeight: 48, borderRadius: 9, borderWidth: 1, borderColor: selected ? c.teal : occupied ? "#E8D7D5" : c.line, backgroundColor: selected ? c.teal : occupied ? "#F8EEEE" : c.bg, alignItems: "center", justifyContent: "center" }}>
                 <Text style={{ color: selected ? c.white : occupied ? "#B66B68" : c.ink, fontSize: 11, fontWeight: "800" }}>{room}</Text>
                 <Text style={{ color: selected ? "#D6F1E8" : occupied ? "#B66B68" : c.muted, fontSize: 8, marginTop: 2 }}>{occupied ? "Full" : "Open"}</Text>
               </Pressable>;
             })}
           </View>
-          {active && semi && roomNo ? <View style={{ marginTop: 13 }}><Text style={{ color: c.ink, fontSize: 12, fontWeight: "800", marginBottom: 8 }}>Select bed · Room {roomNo}</Text><View style={{ flexDirection: "row", gap: 9 }}>{bedsForRoom.map((bed) => { const occupied = occupiedBeds(roomNo).includes(bed); const selected = bedNo === bed; return <Pressable key={bed} disabled={occupied} onPress={() => setBedNo(bed)} accessibilityRole="button" style={{ flex: 1, paddingVertical: 13, borderRadius: 10, backgroundColor: selected ? c.teal : occupied ? "#F8EEEE" : c.bg, borderWidth: 1, borderColor: selected ? c.teal : c.line, alignItems: "center" }}><Ionicons name="bed-outline" size={17} color={selected ? c.white : occupied ? "#B66B68" : c.teal} /><Text style={{ color: selected ? c.white : c.ink, fontWeight: "800", fontSize: 12, marginTop: 4 }}>Bed {bed}</Text><Text style={{ color: selected ? "#D6F1E8" : c.muted, fontSize: 9, marginTop: 2 }}>{occupied ? "Occupied" : "Available"}</Text></Pressable>; })}</View></View> : null}
+          {active && semi && roomNo ? <View style={{ marginTop: 13 }}><Text style={{ color: c.ink, fontSize: 12, fontWeight: "800", marginBottom: 8 }}>Select bed · Room {roomNo}</Text><View style={{ flexDirection: "row", gap: 9 }}>{bedsForRoom.map((bed) => { const occupied = occupiedBeds(roomNo).includes(bed); const selected = bedNo === bed; return <Pressable key={bed} disabled={occupied || !appointmentData || appointmentData.status !== "Scheduled"} onPress={() => setBedNo(bed)} accessibilityRole="button" style={{ flex: 1, paddingVertical: 13, borderRadius: 10, backgroundColor: selected ? c.teal : occupied ? "#F8EEEE" : c.bg, borderWidth: 1, borderColor: selected ? c.teal : c.line, alignItems: "center" }}><Ionicons name="bed-outline" size={17} color={selected ? c.white : occupied ? "#B66B68" : c.teal} /><Text style={{ color: selected ? c.white : c.ink, fontWeight: "800", fontSize: 12, marginTop: 4 }}>Bed {bed}</Text><Text style={{ color: selected ? "#D6F1E8" : c.muted, fontSize: 9, marginTop: 2 }}>{occupied ? "Occupied" : "Available"}</Text></Pressable>; })}</View></View> : null}
         </View>;
       })}
       <View style={{ flexDirection: "row", justifyContent: "space-around", backgroundColor: c.white, borderRadius: 12, padding: 11, marginBottom: 13 }}><Text style={{ color: c.teal, fontSize: 10 }}>● Available</Text><Text style={{ color: "#B66B68", fontSize: 10 }}>● Occupied</Text><Text style={{ color: c.ink, fontSize: 10 }}>● Selected</Text></View>
-      <Pressable onPress={confirmAssignment} disabled={saving || !roomNo || (semi && !bedNo)} accessibilityRole="button" style={{ backgroundColor: saving || !roomNo || (semi && !bedNo) ? "#9BBEB3" : c.teal, borderRadius: 12, paddingVertical: 15, alignItems: "center", flexDirection: "row", justifyContent: "center" }}>{saving ? <ActivityIndicator color={c.white} /> : <><Ionicons name="checkmark-circle-outline" size={18} color={c.white} /><Text style={{ color: c.white, fontSize: 13, fontWeight: "800", marginLeft: 8 }}>Confirm bed assignment</Text></>}</Pressable>
+      <Pressable onPress={confirmAssignment} disabled={saving || occupancyError || !appointmentData || appointmentData.status !== "Scheduled" || !roomNo || (semi && !bedNo)} accessibilityRole="button" style={{ backgroundColor: saving || occupancyError || !appointmentData || appointmentData.status !== "Scheduled" || !roomNo || (semi && !bedNo) ? "#9BBEB3" : c.teal, borderRadius: 12, paddingVertical: 15, alignItems: "center", flexDirection: "row", justifyContent: "center" }}>{saving ? <ActivityIndicator color={c.white} /> : <><Ionicons name="checkmark-circle-outline" size={18} color={c.white} /><Text style={{ color: c.white, fontSize: 13, fontWeight: "800", marginLeft: 8 }}>Confirm bed assignment</Text></>}</Pressable>
     </ScrollView>
   </View>;
 }
