@@ -28,9 +28,15 @@ import { updatePatient, getPatients } from "@/services/patientService";
 import { showSuccess, showError } from "@/services/toastService";
 
 export default function EditDetails() {
-  const params = useLocalSearchParams();
-
-  const data = JSON.parse(params.data);
+  const params = useLocalSearchParams<{ type?: string; role?: string; data?: string }>();
+  const data = useMemo(() => {
+    try {
+      const raw = Array.isArray(params.data) ? params.data[0] : params.data;
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }, [params.data]);
 
   const [disease, setDisease] = useState(data.disease);
 
@@ -79,14 +85,14 @@ export default function EditDetails() {
       setDoctors(doctorList);
 
       const admitted = patients.filter(
-        (patient) => patient.status === "Admitted" && patient.id !== data.id,
+        (patient: any) => patient.status === "Admitted" && patient.id !== data.id,
       );
 
-      setOccupiedRooms(admitted.map((patient) => patient.roomNo));
+      setOccupiedRooms(admitted.map((patient: any) => patient.roomNo));
 
       const semi: Record<string, string[]> = {};
 
-      admitted.forEach((patient) => {
+      admitted.forEach((patient: any) => {
         if (patient.roomNo && patient.roomNo.startsWith("1")) {
           if (!semi[patient.roomNo]) {
             semi[patient.roomNo] = [];
@@ -176,15 +182,12 @@ export default function EditDetails() {
 
   const currentFloor = (roomConfig[selectedFloor] || roomConfig.General) as { prefix: number; count: number };
 
-  const rooms =
+  const rooms: string[] =
     selectedFloor === "Semi"
-      ? semiRooms
+      ? semiRooms.map((room) => room.room)
       : Array.from(
-          {
-            length: currentFloor.count,
-          },
-          (_, index) =>
-            `${currentFloor.prefix}${String(index + 1).padStart(2, "0")}`,
+          { length: currentFloor.count },
+          (_, index) => `${currentFloor.prefix}${String(index + 1).padStart(2, "0")}`,
         );
 
   const selectedSemiRoom = semiRooms.find((room) => room.room === roomNo);
@@ -235,6 +238,8 @@ export default function EditDetails() {
             type: "image",
           },
         ];
+      default:
+        return [];
     }
   }
 
@@ -256,7 +261,7 @@ export default function EditDetails() {
             }
 
             const roomPatients = (await getPatients()).filter(
-              (patient) =>
+              (patient: any) =>
                 patient.id !== data.id &&
                 patient.status === "Admitted" &&
                 patient.roomNo === roomNo,
@@ -270,14 +275,14 @@ export default function EditDetails() {
               return;
             }
 
-            if (roomPatients.some((patient) => patient.bedNo === bedNo)) {
+            if (roomPatients.some((patient: any) => patient.bedNo === bedNo)) {
               showError("Selected bed is already occupied.");
 
               return;
             }
           } else {
             const roomOccupied = (await getPatients()).find(
-              (patient) =>
+              (patient: any) =>
                 patient.id !== data.id &&
                 patient.status === "Admitted" &&
                 patient.roomNo === roomNo,
