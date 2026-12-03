@@ -12,7 +12,7 @@ import { showError } from "@/services/toastService";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 const c = { bg: "#F4F8F6", ink: "#183F3C", muted: "#788D87", teal: "#087C69", mint: "#E2F3ED", line: "#DCE8E2", white: "#FFFFFF", pale: "#F0F6F3" };
-const dateKey = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+const dateKey = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 const dayOptions = Array.from({ length: 7 }, (_, index) => { const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() + index); return date; });
 const prettyTime = (time: string) => { const [hour, minute] = time.split(":").map(Number); return new Date(2000, 0, 1, hour, minute).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }); };
 
@@ -123,8 +123,8 @@ export default function BookVisitScreen() {
           {dayOptions.map((date) => {
             const key = dateKey(date), selected = key === selectedDate;
             return <Pressable key={key} onPress={() => { setSelectedDate(key); setSelectedTime(""); setSlots([]); setLoadingSlots(true); }} accessibilityRole="button" accessibilityState={{ selected }} style={{ flex: 1, borderRadius: 11, paddingVertical: 10, alignItems: "center", backgroundColor: selected ? c.teal : c.pale, borderWidth: 1, borderColor: selected ? c.teal : c.line }}>
-              <Text style={{ color: selected ? "#D6F1E8" : c.muted, fontSize: 9, fontWeight: "700" }}>{date.toLocaleDateString("en-IN", { weekday: "short" })}</Text>
-              <Text style={{ color: selected ? c.white : c.ink, fontSize: 17, fontWeight: "800", marginTop: 4 }}>{date.getDate()}</Text>
+              <Text style={{ color: selected ? "#D6F1E8" : c.muted, fontSize: 9, fontWeight: "700" }}>{date.toLocaleDateString("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" })}</Text>
+              <Text style={{ color: selected ? c.white : c.ink, fontSize: 17, fontWeight: "800", marginTop: 4 }}>{date.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</Text>
             </Pressable>;
           })}
         </View>
