@@ -23,7 +23,7 @@ import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { showSuccess, showError } from "@/services/toastService";
 
 export default function PatientProfile() {
-  const [patient, setPatient] = useState(null);
+  const [patient, setPatient] = useState<any>(null);
 
   const [photo, setPhoto] = useState(null);
 
@@ -31,7 +31,7 @@ export default function PatientProfile() {
 
   const [dialogVisible, setDialogVisible] = useState(false);
 
-  const cameraRef = useRef(null);
+  const cameraRef = useRef<any>(null);
 
   const [permission, requestPermission] = useCameraPermissions();
 
@@ -43,7 +43,7 @@ export default function PatientProfile() {
         const patients = await getPatients();
 
         const currentPatient = patients.find(
-          (item) => item.patientUserId === currentUser.patientUserId,
+          (item: any) => item.patientUserId === currentUser.patientUserId,
         );
 
         setPatient(currentPatient);
@@ -63,7 +63,7 @@ export default function PatientProfile() {
     loadPhoto();
   }, []);
 
-  async function savePhoto(uri) {
+  async function savePhoto(uri: string) {
     if (!patient) {
       return;
     }
