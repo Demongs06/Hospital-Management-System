@@ -15,6 +15,7 @@ import { getDoctors } from "@/services/doctorService";
 import { useFocusEffect } from "expo-router";
 
 import { useCallback } from "react";
+import { showError } from "@/services/toastService";
 
 export default function DoctorDetails() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -23,12 +24,18 @@ export default function DoctorDetails() {
 
   useFocusEffect(
     useCallback(() => {
+      let active = true;
       async function loadDoctor() {
-        const doctors = await getDoctors();
-        const found = doctors.find((d: any) => d.id === id);
-        setDoctor(found);
+        try {
+          const doctors = await getDoctors();
+          const found = doctors.find((d: any) => d.id === id);
+          if (active) setDoctor(found || null);
+        } catch (error: any) {
+          if (active) showError(error?.response?.data?.message || "Unable to load doctor details.");
+        }
       }
-      loadDoctor();
+      void loadDoctor();
+      return () => { active = false; };
     }, [id]),
   );
 
