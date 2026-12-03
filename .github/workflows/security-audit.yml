@@ -21,5 +21,7 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=low
       - run: npm run lint
+      - name: TypeScript check
+        run: npx tsc --noEmit
       - name: Build Expo bundles
         run: npx expo export --platform all --output-dir dist
