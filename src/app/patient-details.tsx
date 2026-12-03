@@ -52,23 +52,15 @@ export default function PatientDetails() {
   );
 
   async function handleDischarge() {
+    if (!patient) return;
     try {
-      const updated = {
-        ...patient,
-        status: "Discharged",
-        roomNo: `${patient.roomNo} (Discharged)`,
-        dischargeDate: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
-      };
-
-      await updatePatient(patient.id, updated);
-
-      setPatient(updated);
-
+      const dischargeDate = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      await updatePatient(patient.id, { status: "Discharged", dischargeDate });
+      setPatient({ ...patient, status: "Discharged", dischargeDate });
       showSuccess("Patient discharged successfully.");
     } catch (error: any) {
-      console.log(error);
-
-      showError("Failed to discharge patient.");
+      console.warn("Patient discharge failed:", error?.response?.status || "network error");
+      showError(error?.response?.data?.message || "Failed to discharge patient.");
     } finally {
       setDialogVisible(false);
     }
