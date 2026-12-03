@@ -17,7 +17,7 @@ const roomTypes = [
 
 export default function AssignBedScreen() {
   const { appointment, diagnosis } = useLocalSearchParams<{ appointment?: string; diagnosis?: string }>();
-  const [appointmentData, setAppointmentData] = useState<any>(null);
+  const appointmentData = useMemo(() => { try { return appointment ? JSON.parse(appointment) : null; } catch { return null; } }, [appointment]);
   const [occupancy, setOccupancy] = useState<any[]>([]);
   const [selectedType, setSelectedType] = useState("General");
   const [roomNo, setRoomNo] = useState("");
@@ -27,14 +27,12 @@ export default function AssignBedScreen() {
 
   useEffect(() => {
     let active = true;
-    try { if (appointment) setAppointmentData(JSON.parse(appointment)); } catch { showError("Invalid admission details."); }
     getRoomOccupancy().then((data) => { if (active) setOccupancy(data); })
       .catch((error) => showError(error?.response?.data?.message || "Unable to load room occupancy."))
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [appointment]);
 
-  const selectedConfig = roomTypes.find((item) => item.name === selectedType)!;
   const semi = selectedType === "Semi-private";
   const bedsForRoom = useMemo(() => roomNo ? (semi && Number(roomNo) > 105 ? ["A", "B", "C"] : ["A", "B"]) : [], [roomNo, semi]);
   const roomOccupancy = (room: string) => occupancy.filter((item) => item.roomNo === room);
