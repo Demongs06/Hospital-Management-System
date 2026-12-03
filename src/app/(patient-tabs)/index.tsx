@@ -62,7 +62,7 @@ export default function PatientDashboard() {
         <Text style={{ color: colors.ink, fontSize: 18, fontWeight: "700", marginBottom: 11 }}>How can we help?</Text>
         <View style={{ flexDirection: "row", gap: 9, marginBottom: 23 }}>
           {action("search-outline", "Find care", () => router.push("/(patient-tabs)/find-care"))}
-          {action("calendar-outline", "Visits", () => router.push("/(patient-tabs)/appointments"))}
+          {action("calendar-outline", "Visits", () => router.push("/(patient-tabs)/add-appointment"))}
           {action("folder-open-outline", "Records", () => router.push("/(patient-tabs)/records"))}
         </View>
         <Text style={{ color: colors.ink, fontSize: 18, fontWeight: "700", marginBottom: 11 }}>Your health hub</Text>
