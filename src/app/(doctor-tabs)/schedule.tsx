@@ -84,7 +84,7 @@ export default function Schedule() {
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <View style={{ width: 56 }}><Text style={{ color: colors.teal, fontSize: 12, fontWeight: "800" }}>{item.time}</Text></View>
           <View style={{ width: 1, height: 50, backgroundColor: colors.line, marginHorizontal: 12 }} />
-          <View style={{ flex: 1 }}><Text style={{ color: colors.ink, fontSize: 14, fontWeight: "700" }}>{item.patient}</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{item.status === "Admitted" ? "Patient admitted" : item.status}</Text></View>
+          <View style={{ flex: 1 }}><Text style={{ color: colors.ink, fontSize: 14, fontWeight: "700" }}>{item.patient}</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 4 }}>{item.visitType || "In person"} · {item.status === "Admitted" ? "Patient admitted" : item.status}</Text></View>
           <Text style={{ color: item.status === "Scheduled" ? colors.teal : colors.muted, fontSize: 10, fontWeight: "700" }}>{item.status}</Text>
         </View>
         {item.status === "Scheduled" ? <View style={{ flexDirection: "row", gap: 9, marginTop: 14 }}>
