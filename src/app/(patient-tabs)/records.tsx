@@ -17,7 +17,7 @@ export default function PatientRecordsScreen() {
     Promise.all([getUser(), getPatients(), getAppointments()]).then(([user, patients, appointments]) => {
       if (!active) return;
       setAdmissions(patients.filter((item: any) => item.patientUserId === user.patientUserId).sort((a: any, b: any) => new Date(b.admissionDate || b.createdAt || 0).getTime() - new Date(a.admissionDate || a.createdAt || 0).getTime()));
-      setVisits(appointments.filter((item: any) => item.patientUserId === user.patientUserId && item.status === "Completed").sort((a: any, b: any) => new Date(b.date + "T" + b.time + ":00+05:30").getTime() - new Date(a.date + "T" + a.time + ":00+05:30").getTime()));
+      setVisits(appointments.filter((item: any) => item.patientUserId === user.patientUserId && item.status !== "Scheduled").sort((a: any, b: any) => new Date(b.date + "T" + b.time + ":00+05:30").getTime() - new Date(a.date + "T" + a.time + ":00+05:30").getTime()));
     }).catch((error) => console.warn("Unable to load records:", error?.response?.status || "network error")).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []));
@@ -30,7 +30,7 @@ export default function PatientRecordsScreen() {
         <View style={{ backgroundColor: colors.ink, borderRadius: 18, padding: 18, marginBottom: 22 }}>
           <Text style={{ color: "#B9D9D3", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 }}>RECORD SUMMARY</Text>
           <View style={{ flexDirection: "row", marginTop: 14 }}>
-            <View style={{ flex: 1 }}><Text style={{ color: colors.white, fontSize: 25, fontWeight: "700" }}>{visits.length}</Text><Text style={{ color: "#C1D6D3", fontSize: 11, marginTop: 3 }}>Completed visits</Text></View>
+            <View style={{ flex: 1 }}><Text style={{ color: colors.white, fontSize: 25, fontWeight: "700" }}>{visits.length}</Text><Text style={{ color: "#C1D6D3", fontSize: 11, marginTop: 3 }}>Visit history</Text></View>
             <View style={{ flex: 1 }}><Text style={{ color: colors.white, fontSize: 25, fontWeight: "700" }}>{admissions.length}</Text><Text style={{ color: "#C1D6D3", fontSize: 11, marginTop: 3 }}>Admission records</Text></View>
           </View>
         </View>
@@ -43,7 +43,7 @@ export default function PatientRecordsScreen() {
           {item.disease ? <Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>Condition: {item.disease}</Text> : null}
         </View>)}
         <Text style={{ color: colors.ink, fontSize: 19, fontWeight: "700", marginTop: 12, marginBottom: 12 }}>Completed visits</Text>
-        {visits.length === 0 ? <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 18 }}><Text style={{ color: colors.muted, fontSize: 13 }}>No completed visits available.</Text></View> : visits.map((item) => <View key={item.id} style={{ backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.line, padding: 15, marginBottom: 10, flexDirection: "row", alignItems: "center" }}>
+        {visits.length === 0 ? <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 18 }}><Text style={{ color: colors.muted, fontSize: 13 }}>No past visit records available.</Text></View> : visits.map((item) => <View key={item.id} style={{ backgroundColor: colors.white, borderRadius: 16, borderWidth: 1, borderColor: colors.line, padding: 15, marginBottom: 10, flexDirection: "row", alignItems: "center" }}>
           <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: "#E2F2EE", alignItems: "center", justifyContent: "center" }}><Ionicons name="document-text-outline" size={20} color={colors.teal} /></View>
           <View style={{ flex: 1, marginLeft: 12 }}><Text style={{ color: colors.ink, fontSize: 14, fontWeight: "700" }}>Dr. {item.doctor}</Text><Text style={{ color: colors.muted, fontSize: 12, marginTop: 4 }}>{item.date} · {item.time}</Text></View>
           <Text style={{ color: "#39866C", fontSize: 10, fontWeight: "700" }}>Completed</Text>
