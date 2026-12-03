@@ -43,7 +43,7 @@ export default function DoctorProfile() {
         const doctors = await getDoctors();
 
         const currentDoctor = doctors.find(
-          (item) => item.id === currentUser.doctorId,
+          (item: any) => item.id === currentUser.doctorId,
         );
 
         setDoctor(currentDoctor);
