@@ -15,7 +15,7 @@ import { showSuccess, showError } from "@/services/toastService";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 export default function Doctors() {
-  const [doctors, setDoctors] = useState([]);
+  const [doctors, setDoctors] = useState<any[]>([]);
 
 async function loadDoctors() {
     const data = await getDoctors();
@@ -37,7 +37,7 @@ async function loadDoctors() {
 
   const [dialogVisible, setDialogVisible] = useState(false);
 
-  const [selectedDoctorId, setSelectedDoctorId] = useState(null);
+  const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null);
 
   async function handleDelete() {
     try {
@@ -46,7 +46,7 @@ async function loadDoctors() {
       await loadDoctors();
 
       showSuccess("Doctor deleted successfully.");
-    } catch (error) {
+    } catch (error: any) {
       console.log(error);
 
       showError("Failed to delete doctor.");
