@@ -23,7 +23,7 @@ async function loadAppointments() {
       Cancelled: 3,
     };
 
-    data.sort((a, b) => {
+    data.sort((a: any, b: any) => {
       const statusDiff =
         (statusOrder[a.status] ?? 99) - (statusOrder[b.status] ?? 99);
 
