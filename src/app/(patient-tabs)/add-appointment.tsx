@@ -61,6 +61,11 @@ export default function BookVisitScreen() {
     setSubmitting(true);
     try {
       const user = await getUser();
+      if (!user?.patientUserId) {
+        showError("Your session has expired. Please sign in again.");
+        router.replace("/login");
+        return;
+      }
       const [appointments, patients] = await Promise.all([getAppointments(), getPatients()]);
       const scheduled = appointments.find((item: any) => item.patientUserId === user.patientUserId && item.status === "Scheduled");
       if (scheduled) { showError("You already have a scheduled appointment."); return; }
