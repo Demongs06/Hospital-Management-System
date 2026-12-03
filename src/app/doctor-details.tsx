@@ -17,15 +17,15 @@ import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 
 export default function DoctorDetails() {
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id?: string }>();
 
-  const [doctor, setDoctor] = useState(null);
+  const [doctor, setDoctor] = useState<any>(null);
 
   useFocusEffect(
     useCallback(() => {
       async function loadDoctor() {
         const doctors = await getDoctors();
-        const found = doctors.find((d) => d.id === id);
+        const found = doctors.find((d: any) => d.id === id);
         setDoctor(found);
       }
       loadDoctor();
