@@ -79,7 +79,7 @@ export default function PatientDetails() {
       entering={SlideInRight.duration(400)}
       style={{
         flex: 1,
-        backgroundColor: "#f4f8fc",
+        backgroundColor: "#F4F8F6",
       }}
     >
       <NavigationHeader title="Patient Profile" showBack />
@@ -115,8 +115,8 @@ export default function PatientDetails() {
             borderWidth: 4,
             alignSelf: "center",
             marginBottom: 20,
-            borderColor: "#2563eb",
-            backgroundColor: "#e0f2fe",
+            borderColor: "#087C69",
+            backgroundColor: "#E2F3ED",
           }}
         />
         <Text
@@ -124,7 +124,7 @@ export default function PatientDetails() {
             fontSize: 28,
             fontWeight: "700",
             textAlign: "center",
-            color: "#0f172a",
+            color: "#183F3C",
           }}
         >
           {patient?.name}
@@ -136,7 +136,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -146,7 +146,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.id}
@@ -159,7 +159,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -169,7 +169,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.email}
@@ -182,7 +182,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -192,7 +192,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.age}
@@ -205,7 +205,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -215,7 +215,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.gender}
@@ -228,7 +228,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -238,7 +238,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.disease}
@@ -251,7 +251,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -261,7 +261,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.admissionDate}
@@ -274,7 +274,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -284,7 +284,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.phoneNo}
@@ -297,7 +297,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -307,7 +307,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.bloodGroup}
@@ -320,7 +320,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -331,7 +331,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.doctorName}
@@ -344,7 +344,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -355,7 +355,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.roomNo}
@@ -369,7 +369,7 @@ export default function PatientDetails() {
         >
           <Text
             style={{
-              color: "#64748b",
+              color: "#788D87",
               fontSize: 14,
             }}
           >
@@ -380,7 +380,7 @@ export default function PatientDetails() {
             style={{
               fontSize: 17,
               fontWeight: "600",
-              color: "#0f172a",
+              color: "#183F3C",
             }}
           >
             {patient?.bedNo || " "}
@@ -395,7 +395,7 @@ export default function PatientDetails() {
             >
               <Text
                 style={{
-                  color: "#64748b",
+                  color: "#788D87",
                   fontSize: 14,
                 }}
               >
@@ -405,7 +405,7 @@ export default function PatientDetails() {
                 style={{
                   fontSize: 17,
                   fontWeight: "600",
-                  color: "#0f172a",
+                  color: "#183F3C",
                 }}
               >
                 {patient?.dischargeDate}
@@ -413,7 +413,7 @@ export default function PatientDetails() {
             </View>
             <View
               style={{
-                backgroundColor: "#dcfce7",
+                backgroundColor: "#E2F3ED",
                 padding: 14,
                 borderRadius: 12,
                 alignItems: "center",
@@ -422,7 +422,7 @@ export default function PatientDetails() {
             >
               <Text
                 style={{
-                  color: "#15803d",
+                  color: "#087C69",
                   fontWeight: "700",
                   fontSize: 16,
                 }}
@@ -448,6 +448,15 @@ export default function PatientDetails() {
               }
             />
             {user?.role === "doctor" && (
+              <View style={{ marginTop: 14 }}>
+                <CustomButton
+                  title="Update diagnosis"
+                  backgroundColor="#087C69"
+                  onPress={() => router.push({ pathname: "/update-diagnosis", params: { id: String(patient.id) } })}
+                />
+              </View>
+            )}
+            {user?.role === "doctor" && (
               <View
                 style={{
                   marginTop: 14,
@@ -455,7 +464,7 @@ export default function PatientDetails() {
               >
                 <CustomButton
                   title="Discharge Patient"
-                  backgroundColor="#dc2626"
+                  backgroundColor="#B66B68"
                   onPress={() => setDialogVisible(true)}
                 />
               </View>
@@ -469,7 +478,7 @@ export default function PatientDetails() {
         title="Discharge Patient"
         message="Are you sure you want to discharge this patient?"
         confirmText="Discharge"
-        confirmColor="#dc2626"
+        confirmColor="#B66B68"
         onCancel={() => setDialogVisible(false)}
         onConfirm={handleDischarge}
       />
