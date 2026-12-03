@@ -1,321 +1,82 @@
-import {
-  View,
-  ScrollView,
-  ActivityIndicator,
-  Text,
-  Pressable,
-} from "react-native";
-
-import { useState, useCallback, useRef } from "react";
-
-import { useFocusEffect, router } from "expo-router";
-
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-
-import {
-  getAppointments,
-  updateAppointment,
-} from "@/services/appointmentService";
-
 import { getUser } from "@/storage/authStorage";
-
+import { getDoctors } from "@/services/doctorService";
 import { getPatients } from "@/services/patientService";
 
-import { showSuccess, showError } from "@/services/toastService";
-
-import ConfirmationDialog from "@/components/ConfirmationDialog";
+const colors = { bg: "#F4F7F6", ink: "#183D3E", muted: "#718887", teal: "#008F83", mint: "#E2F2EE", white: "#FFFFFF", line: "#DCE7E4" };
 
 export default function PatientDashboard() {
-  const [user, setUser] = useState(null);
-  const scrollRef = useRef<ScrollView | null>(null);
-
-  const [appointments, setAppointments] = useState([]);
-
-  const [admission, setAdmission] = useState(null);
-
-  const [dialogVisible, setDialogVisible] = useState(false);
-
-  const [stats, setStats] = useState({
-    scheduled: 0,
-    completed: 0,
-    cancelled: 0,
-  });
-
-  const [nextAppointment, setNextAppointment] = useState(null);
-
+  const [user, setUser] = useState<any>(null);
+  const [doctor, setDoctor] = useState<any>(null);
+  const [admission, setAdmission] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadDashboard();
-    }, []),
-  );
-
-  async function loadDashboard() {
-    try {
-      setLoading(true);
-
-      const currentUser = await getUser();
-
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    Promise.all([getUser(), getDoctors(), getPatients()]).then(([currentUser, doctors, patients]) => {
+      if (!active) return;
       setUser(currentUser);
-
-      const [allAppointments, patientRecords] = await Promise.all([getAppointments(), getPatients()]);
-
-      setAdmission(patientRecords.find((patient) => patient.patientUserId === currentUser.patientUserId && patient.status === "Admitted") || null);
-
-      const myAppointments = allAppointments.filter(
-        (item) => item.patientUserId === currentUser.patientUserId,
-      );
-
-      setAppointments(myAppointments);
-
-      const appointmentDateTime = (item) =>
-        new Date(item.date + "T" + item.time + ":00+05:30").getTime();
-
-      const upcomingAppointments = myAppointments.filter(
-        (item) =>
-          item.status === "Scheduled" && appointmentDateTime(item) > Date.now(),
-      );
-
-      upcomingAppointments.sort(
-        (a, b) => appointmentDateTime(a) - appointmentDateTime(b),
-      );
-
-      setNextAppointment(upcomingAppointments[0] || null);
-
-      setStats({
-        scheduled: upcomingAppointments.length,
-
-        completed: myAppointments.filter((item) => item.status === "Completed")
-          .length,
-
-        cancelled: myAppointments.filter((item) => item.status === "Cancelled")
-          .length,
-      });
-    } catch (error) {
-      console.warn("Request failed:", error?.response?.status || "network error");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  if (loading) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
-
-  async function handleCancelAppointment() {
-    if (!nextAppointment) {
-      return;
-    }
-
-    const appointmentDateTime = new Date(
-      `${nextAppointment.date}T${nextAppointment.time}`,
-    );
-
-    const now = new Date();
-
-    const diffHours = (appointmentDateTime - now) / (1000 * 60 * 60);
-
-    if (diffHours < 3) {
-      showError(
-        "Appointments cannot be cancelled within 3 hours of the scheduled time.",
-      );
-
-      return;
-    }
-
-    setDialogVisible(true);
-  }
+      setDoctor(doctors[0] || null);
+      setAdmission(patients.find((item: any) => item.patientUserId === currentUser.patientUserId && item.status === "Admitted") || null);
+    }).catch((error) => console.warn("Unable to load home:", error?.response?.status || "network error"))
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []));
 
   const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening";
-  const formatDate = (value) => {
-    if (!value) return "";
-    const date = new Date(`${value}T00:00:00`);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric" });
-  };
-  const actionTile = (icon, label, onPress) => (
-    <Pressable onPress={onPress} accessibilityRole="button" style={{ flex: 1, minHeight: 102, backgroundColor: "#FFFFFF", borderRadius: 18, alignItems: "center", justifyContent: "center", paddingHorizontal: 4, marginHorizontal: 4 }}>
-      <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: "#E2F2EE", alignItems: "center", justifyContent: "center", marginBottom: 10 }}>
-        <Ionicons name={icon} size={21} color="#008F83" />
-      </View>
-      <Text style={{ color: "#183D3E", fontSize: 12, fontWeight: "600" }}>{label}</Text>
+  const action = (icon: any, label: string, onPress: () => void) => (
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ flex: 1, minHeight: 88, backgroundColor: colors.white, borderRadius: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 5, borderWidth: 1, borderColor: colors.line }}>
+      <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.mint, alignItems: "center", justifyContent: "center", marginBottom: 8 }}><Ionicons name={icon} size={20} color={colors.teal} /></View>
+      <Text style={{ color: colors.ink, fontSize: 11, fontWeight: "700" }}>{label}</Text>
     </Pressable>
   );
 
-  return (
-    <View style={{ flex: 1, backgroundColor: "#F4F7F6" }}>
-      <ScrollView ref={scrollRef} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 18, paddingBottom: 32 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ color: "#008F83", fontSize: 11, fontWeight: "800", letterSpacing: 1.1 }}>HMS</Text>
-            <Text style={{ color: "#183D3E", fontSize: 25, lineHeight: 32, fontWeight: "700", marginTop: 9 }}>{greeting}, {user?.name?.split(" ")[0] || "there"}</Text>
-            <Text style={{ color: "#718887", fontSize: 14, marginTop: 4 }}>Your care, all in one place.</Text>
-          </View>
-          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", marginLeft: 10 }}>
-            <Ionicons name="notifications-outline" size={21} color="#183D3E" />
-          </View>
+  return <View style={{ flex: 1, backgroundColor: colors.bg }}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 22, paddingTop: 18, paddingBottom: 34 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.teal, fontSize: 11, fontWeight: "800", letterSpacing: 1 }}>HMS</Text>
+          <Text style={{ color: colors.ink, fontSize: 25, lineHeight: 32, fontWeight: "700", marginTop: 8 }}>{greeting}, {user?.name?.split(" ")[0] || "there"}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 3 }}>Your care, all in one place.</Text>
         </View>
-
-        <View style={{ backgroundColor: "#183F40", borderRadius: 22, padding: 20, marginBottom: 25 }}>
-          <Text style={{ color: "#B9D9D3", fontSize: 10, fontWeight: "800", letterSpacing: 0.7 }}>YOUR NEXT VISIT</Text>
-          {nextAppointment ? (
-            <>
-              <Text style={{ color: "#FFFFFF", fontSize: 23, fontWeight: "700", marginTop: 12 }}>Dr. {nextAppointment.doctor}</Text>
-              <Text style={{ color: "#C1D6D3", fontSize: 13, marginTop: 5 }}>Upcoming consultation</Text>
-              <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", marginTop: 17 }}>
-                <Ionicons name="calendar-outline" size={17} color="#C1E1DA" />
-                <Text style={{ color: "#FFFFFF", fontSize: 13, marginLeft: 8, marginRight: 18 }}>{formatDate(nextAppointment.date)}</Text>
-                <Ionicons name="time-outline" size={17} color="#C1E1DA" />
-                <Text style={{ color: "#FFFFFF", fontSize: 13, marginLeft: 8 }}>{nextAppointment.time}</Text>
-              </View>
-              <Pressable onPress={() => scrollRef.current?.scrollToEnd({ animated: true })} accessibilityRole="button" style={{ backgroundColor: "#DDF1EB", borderRadius: 12, minHeight: 42, paddingHorizontal: 14, marginTop: 20, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <Text style={{ color: "#183F40", fontWeight: "700", fontSize: 13 }}>View appointment</Text>
-                <Ionicons name="arrow-forward" size={19} color="#183F40" />
-              </Pressable>
-              <Pressable onPress={handleCancelAppointment} accessibilityRole="button" style={{ alignSelf: "flex-start", paddingVertical: 10, paddingHorizontal: 2, marginTop: 6 }}>
-                <Text style={{ color: "#D5E7E3", fontSize: 12, fontWeight: "600" }}>Cancel appointment</Text>
-              </Pressable>
-            </>
-          ) : (
-            <>
-              <Text style={{ color: "#FFFFFF", fontSize: 20, fontWeight: "700", marginTop: 12 }}>No upcoming visits</Text>
-              <Text style={{ color: "#C1D6D3", fontSize: 13, marginTop: 6, lineHeight: 19 }}>Book an appointment and your next visit will appear here.</Text>
-              <Pressable onPress={() => router.push("/(patient-tabs)/find-care")} accessibilityRole="button" style={{ backgroundColor: "#DDF1EB", borderRadius: 12, minHeight: 42, paddingHorizontal: 14, marginTop: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <Text style={{ color: "#183F40", fontWeight: "700", fontSize: 13 }}>Book an appointment</Text>
-                <Ionicons name="arrow-forward" size={19} color="#183F40" />
-              </Pressable>
-            </>
-          )}
-        </View>
-
-        <Text style={{ color: "#183D3E", fontSize: 20, fontWeight: "700", marginBottom: 14 }}>How can we help?</Text>
-        <View style={{ flexDirection: "row", marginHorizontal: -4, marginBottom: 26 }}>
-          {actionTile("search-outline", "Find a doctor", () => router.push("/(patient-tabs)/add-appointment"))}
-          {actionTile("calendar-outline", "Appointments", () => router.push("/(patient-tabs)/appointments"))}
-          {actionTile("person-outline", "My profile", () => router.push("/(patient-tabs)/profile"))}
-        </View>
-
-        <Text style={{ color: "#183D3E", fontSize: 20, fontWeight: "700", marginBottom: 14 }}>Your health hub</Text>
-        <Pressable onPress={() => router.push("/(patient-tabs)/records")} accessibilityRole="button" style={{ backgroundColor: "#FFFFFF", borderRadius: 18, padding: 14, flexDirection: "row", alignItems: "center", marginBottom: 16 }}>
-          <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: "#EDF0FC", alignItems: "center", justifyContent: "center" }}>
-            <Ionicons name="document-text-outline" size={23} color="#536FCE" />
-          </View>
-          <View style={{ flex: 1, marginLeft: 14 }}>
-            <Text style={{ color: "#183D3E", fontSize: 14, fontWeight: "700" }}>Your records, connected</Text>
-            <Text style={{ color: "#718887", fontSize: 11, marginTop: 5 }}>Appointments, admission & visit history</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={19} color="#718887" />
-        </Pressable>
-
-        <View style={{ backgroundColor: "#E2F2EE", borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, flexDirection: "row", alignItems: "center", marginBottom: 25 }}>
-          <Ionicons name="heart-outline" size={23} color="#008F83" />
-          <View style={{ flex: 1, marginLeft: 12 }}>
-            <Text style={{ color: "#183D3E", fontSize: 12, fontWeight: "700" }}>Need a hand?</Text>
-            <Text style={{ color: "#718887", fontSize: 11, marginTop: 3 }}>Our care team is here for you.</Text>
-          </View>
-          <Text style={{ color: "#008F83", fontSize: 12, fontWeight: "700" }}>Get help</Text>
-        </View>
-
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-          <Text style={{ color: "#183D3E", fontSize: 20, fontWeight: "700" }}>Your appointments</Text>
-          <Text style={{ color: "#718887", fontSize: 11 }}>{appointments.length} total</Text>
-        </View>
-        <View style={{ flexDirection: "row", marginBottom: 18 }}>
-          {[
-            { label: "Upcoming", count: stats.scheduled, color: "#008F83" },
-            { label: "Completed", count: stats.completed, color: "#39866C" },
-            { label: "Cancelled", count: stats.cancelled, color: "#B66B68" },
-          ].map((item, index) => (
-            <View key={item.label} style={{ flex: 1, backgroundColor: "#FFFFFF", borderRadius: 14, paddingVertical: 13, paddingHorizontal: 9, marginRight: index === 2 ? 0 : 8 }}>
-              <Text style={{ color: item.color, fontSize: 20, fontWeight: "700" }}>{item.count}</Text>
-              <Text style={{ color: "#718887", fontSize: 10, marginTop: 4 }}>{item.label}</Text>
+        <Pressable onPress={() => router.push("/(patient-tabs)/profile")} accessibilityRole="button" accessibilityLabel="Open profile" style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: colors.white, alignItems: "center", justifyContent: "center" }}><Ionicons name="person-outline" size={20} color={colors.ink} /></Pressable>
+      </View>
+      {loading ? <ActivityIndicator color={colors.teal} style={{ marginVertical: 30 }} /> : <>
+        <Text style={{ color: colors.ink, fontSize: 18, fontWeight: "700", marginBottom: 11 }}>Recommended care</Text>
+        <View style={{ backgroundColor: colors.ink, borderRadius: 19, padding: 17, marginBottom: 23 }}>
+          <Text style={{ color: "#B9D9D3", fontSize: 10, fontWeight: "800", letterSpacing: 0.8 }}>YOUR CARE TEAM</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 11 }}>
+            <View style={{ width: 48, height: 48, borderRadius: 15, backgroundColor: "#DDF1EB", alignItems: "center", justifyContent: "center" }}><Ionicons name="person" size={24} color={colors.teal} /></View>
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={{ color: colors.white, fontSize: 17, fontWeight: "700" }}>{doctor ? "Dr. " + doctor.name : "Find your specialist"}</Text>
+              <Text style={{ color: "#C1D6D3", fontSize: 12, marginTop: 4 }}>{doctor?.specialization || doctor?.department || "Explore available doctors"}</Text>
             </View>
-          ))}
+          </View>
+          <Pressable onPress={() => router.push("/(patient-tabs)/find-care")} accessibilityRole="button" style={{ backgroundColor: "#DDF1EB", borderRadius: 11, minHeight: 40, paddingHorizontal: 13, marginTop: 16, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+            <Text style={{ color: colors.ink, fontSize: 12, fontWeight: "700" }}>View specialists</Text><Ionicons name="arrow-forward" size={17} color={colors.ink} />
+          </Pressable>
         </View>
-
-        <Text style={{ color: "#183D3E", fontSize: 16, fontWeight: "700", marginBottom: 11 }}>Current admission</Text>
-        {admission ? (
-          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 17, padding: 16, marginBottom: 18, borderLeftWidth: 4, borderLeftColor: "#39866C" }}>
-            <Text style={{ color: "#183D3E", fontSize: 16, fontWeight: "700" }}>You are currently admitted</Text>
-            <Text style={{ color: "#536C6B", fontSize: 13, marginTop: 10 }}>Room: {admission.roomNo} ({admission.roomType})</Text>
-            {admission.bedNo ? <Text style={{ color: "#536C6B", fontSize: 13, marginTop: 5 }}>Bed: {admission.bedNo}</Text> : null}
-            <Text style={{ color: "#536C6B", fontSize: 13, marginTop: 5 }}>Doctor: Dr. {admission.doctorName}</Text>
-            <Text style={{ color: "#718887", fontSize: 12, marginTop: 5 }}>Admission date: {admission.admissionDate}</Text>
-          </View>
-        ) : (
-          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 15, marginBottom: 18 }}>
-            <Text style={{ color: "#718887", fontSize: 13 }}>You are not currently admitted.</Text>
-          </View>
-        )}
-
-        <Text style={{ color: "#183D3E", fontSize: 16, fontWeight: "700", marginBottom: 11 }}>Recent appointments</Text>
-        {appointments.length === 0 ? (
-          <View style={{ backgroundColor: "#FFFFFF", borderRadius: 17, padding: 22, alignItems: "center", marginBottom: 15 }}>
-            <Ionicons name="calendar-outline" size={32} color="#8AA5A1" />
-            <Text style={{ color: "#183D3E", fontSize: 15, fontWeight: "700", marginTop: 10 }}>No appointments yet</Text>
-            <Text style={{ color: "#718887", fontSize: 12, marginTop: 5, textAlign: "center" }}>Your appointment history will appear here.</Text>
-          </View>
-        ) : (
-          [...appointments].sort((a, b) => new Date(b.date + "T" + b.time + ":00+05:30") - new Date(a.date + "T" + a.time + ":00+05:30")).slice(0, 5).map((appointment) => {
-            const statusColor = appointment.status === "Scheduled" ? "#008F83" : appointment.status === "Completed" ? "#39866C" : "#B66B68";
-            const statusBackground = appointment.status === "Scheduled" ? "#E2F2EE" : appointment.status === "Completed" ? "#E8F3EC" : "#F8ECEB";
-            return (
-              <View key={appointment.id} style={{ backgroundColor: "#FFFFFF", borderRadius: 16, padding: 15, marginBottom: 11 }}>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <Text style={{ color: "#183D3E", fontSize: 15, fontWeight: "700", flex: 1 }}>Dr. {appointment.doctor}</Text>
-                  <View style={{ backgroundColor: statusBackground, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 }}>
-                    <Text style={{ color: statusColor, fontSize: 10, fontWeight: "700" }}>{appointment.status}</Text>
-                  </View>
-                </View>
-                <View style={{ flexDirection: "row", alignItems: "center", marginTop: 10 }}>
-                  <Ionicons name="calendar-outline" size={15} color="#718887" />
-                  <Text style={{ color: "#718887", fontSize: 12, marginLeft: 7 }}>{formatDate(appointment.date)}</Text>
-                  <Ionicons name="time-outline" size={15} color="#718887" style={{ marginLeft: 15 }} />
-                  <Text style={{ color: "#718887", fontSize: 12, marginLeft: 7 }}>{appointment.time}</Text>
-                </View>
-              </View>
-            );
-          })
-        )}
-      </ScrollView>
-      <ConfirmationDialog
-        visible={dialogVisible}
-        title="Cancel Appointment"
-        message="Are you sure you want to cancel this appointment?"
-        confirmText="Yes"
-        confirmColor="#dc2626"
-        onCancel={() => setDialogVisible(false)}
-        onConfirm={async () => {
-          try {
-            await updateAppointment(nextAppointment.id, {
-              ...nextAppointment,
-              status: "Cancelled",
-            });
-
-            showSuccess("Appointment cancelled successfully.");
-
-            setDialogVisible(false);
-
-            await loadDashboard();
-          } catch (error) {
-            console.warn("Request failed:", error?.response?.status || "network error");
-
-            showError("Failed to cancel appointment.");
-
-            setDialogVisible(false);
-          }
-        }}
-      />
-    </View>
-  );
+        <Text style={{ color: colors.ink, fontSize: 18, fontWeight: "700", marginBottom: 11 }}>How can we help?</Text>
+        <View style={{ flexDirection: "row", gap: 9, marginBottom: 23 }}>
+          {action("search-outline", "Find care", () => router.push("/(patient-tabs)/find-care"))}
+          {action("calendar-outline", "Visits", () => router.push("/(patient-tabs)/appointments"))}
+          {action("folder-open-outline", "Records", () => router.push("/(patient-tabs)/records"))}
+        </View>
+        <Text style={{ color: colors.ink, fontSize: 18, fontWeight: "700", marginBottom: 11 }}>Your health hub</Text>
+        <Pressable onPress={() => router.push("/(patient-tabs)/records")} accessibilityRole="button" style={{ backgroundColor: colors.white, borderRadius: 15, borderWidth: 1, borderColor: colors.line, padding: 14, flexDirection: "row", alignItems: "center", marginBottom: 10 }}>
+          <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: colors.mint, alignItems: "center", justifyContent: "center" }}><Ionicons name="document-text-outline" size={19} color={colors.teal} /></View>
+          <View style={{ flex: 1, marginLeft: 11 }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: "700" }}>Your records, connected</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>Completed visits and admission history</Text></View>
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+        </Pressable>
+        {admission ? <Pressable onPress={() => router.push("/(patient-tabs)/records")} accessibilityRole="button" style={{ backgroundColor: colors.mint, borderRadius: 15, padding: 14, flexDirection: "row", alignItems: "center" }}>
+          <Ionicons name="bed-outline" size={20} color={colors.teal} />
+          <View style={{ flex: 1, marginLeft: 10 }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: "700" }}>Current admission</Text><Text style={{ color: colors.muted, fontSize: 11, marginTop: 3 }}>Room {admission.roomNo || "—"} · Dr. {admission.doctorName || "—"}</Text></View>
+          <Ionicons name="chevron-forward" size={18} color={colors.teal} />
+        </Pressable> : null}
+      </>}
+    </ScrollView>
+  </View>;
 }
