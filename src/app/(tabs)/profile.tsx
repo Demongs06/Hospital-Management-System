@@ -21,11 +21,11 @@ import ConfirmationDialog from "@/components/ConfirmationDialog";
 import { showSuccess, showError } from "@/services/toastService";
 
 export default function Profile() {
-  const [photo, setPhoto] = useState(null);
+  const [photo, setPhoto] = useState<string | null>(null);
 
   const [showCamera, setShowCamera] = useState(false);
 
-  const cameraRef = useRef(null);
+  const cameraRef = useRef<any>(null);
 
   const [permission, requestPermission] = useCameraPermissions();
 
@@ -41,7 +41,7 @@ export default function Profile() {
     loadPhoto();
   }, []);
 
-  async function savePhoto(uri) {
+  async function savePhoto(uri: string) {
     setPhoto(uri);
     await AsyncStorage.setItem("profilePhoto", uri);
   }
