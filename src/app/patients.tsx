@@ -9,14 +9,16 @@ import CustomButton from "@/components/CustomButton";
 import { useState, useEffect, useRef } from "react";
 
 import { getPatients } from "@/services/patientService";
+import { showError } from "@/services/toastService";
 
 export default function Patients() {
   const [patients, setPatients] = useState<any[]>([]);
 
 async function loadPatients() {
-    const data = await getPatients();
+    try {
+      const data = await getPatients();
 
-    const sortedPatients = [...data].sort((a: any, b: any) => {
+      const sortedPatients = [...data].sort((a: any, b: any) => {
       if (a.status === "Admitted" && b.status !== "Admitted") {
         return -1;
       }
@@ -28,7 +30,10 @@ async function loadPatients() {
       return new Date(b.admissionDate).getTime() - new Date(a.admissionDate).getTime();
     });
 
-    setPatients(sortedPatients);
+      setPatients(sortedPatients);
+    } catch (error: any) {
+      showError(error?.response?.data?.message || "Unable to load patient records.");
+    }
   }
 
   useEffect(() => {
@@ -40,8 +45,11 @@ async function loadPatients() {
 
   async function onRefresh() {
     setRefreshing(true);
-    await loadPatients();
-    setRefreshing(false);
+    try {
+      await loadPatients();
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   return (
