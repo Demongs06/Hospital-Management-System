@@ -11,12 +11,12 @@ import { useState, useEffect } from "react";
 import { getAppointments } from "@/services/appointmentService";
 
 export default function Appointments() {
-  const [appointments, setAppointments] = useState([]);
+  const [appointments, setAppointments] = useState<any[]>([]);
 
 async function loadAppointments() {
     const data = await getAppointments();
 
-    const statusOrder = {
+    const statusOrder: Record<string, number> = {
       Scheduled: 0,
       Admitted: 1,
       Completed: 2,
@@ -34,7 +34,7 @@ async function loadAppointments() {
       const dateA = new Date(`${a.date}T${a.time}`);
       const dateB = new Date(`${b.date}T${b.time}`);
 
-      return dateB - dateA;
+      return dateB.getTime() - dateA.getTime;
     });
 
     setAppointments(data);
