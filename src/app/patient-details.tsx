@@ -25,11 +25,11 @@ import { showSuccess, showError } from "@/services/toastService";
 import ConfirmationDialog from "@/components/ConfirmationDialog";
 
 export default function PatientDetails() {
-  const { id } = useLocalSearchParams();
+  const { id } = useLocalSearchParams<{ id?: string }>();
 
-  const [patient, setPatient] = useState(null);
+  const [patient, setPatient] = useState<any>(null);
 
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<any>(null);
 
   const [dialogVisible, setDialogVisible] = useState(false);
 
@@ -44,7 +44,7 @@ export default function PatientDetails() {
     useCallback(() => {
       async function loadPatient() {
         const patients = await getPatients();
-        const found = patients.find((p) => p.id === id);
+        const found = patients.find((p: any) => p.id === id);
         setPatient(found);
       }
       loadPatient();
@@ -57,7 +57,7 @@ export default function PatientDetails() {
         ...patient,
         status: "Discharged",
         roomNo: `${patient.roomNo} (Discharged)`,
-        dischargeDate: new Date().toISOString().split("T")[0],
+        dischargeDate: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
       };
 
       await updatePatient(patient.id, updated);
@@ -65,7 +65,7 @@ export default function PatientDetails() {
       setPatient(updated);
 
       showSuccess("Patient discharged successfully.");
-    } catch (error) {
+    } catch (error: any) {
       console.log(error);
 
       showError("Failed to discharge patient.");
