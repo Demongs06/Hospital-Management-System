@@ -119,7 +119,7 @@ export default function AddDoctor() {
               type: "image",
             },
           ]}
-          onSubmit={async (data) => {
+          onSubmit={async (data: any) => {
             try {
               if (!data.name?.trim()) {
                 return showError("Doctor name is required.");
@@ -146,7 +146,7 @@ export default function AddDoctor() {
               showSuccess("Doctor added successfully.");
 
               router.back();
-            } catch (error) {
+            } catch (error: any) {
               console.warn("Request failed:", error?.response?.status || "network error");
 
               showError(
