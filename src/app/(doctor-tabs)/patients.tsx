@@ -61,7 +61,7 @@ export default function DoctorRecordsScreen() {
         </View>
         <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", marginTop: 13 }}><Text style={{ color: colors.teal, fontSize: 11, fontWeight: "700" }}>Open patient chart</Text><Ionicons name="chevron-forward" size={16} color={colors.teal} style={{ marginLeft: 5 }} /></View>
       </Pressable>)}
-      <Text style={{ color: colors.ink, fontSize: 19, fontWeight: "700", marginTop: 18, marginBottom: 12 }}>Visit history</Text>
+      <Text style={{ color: colors.ink, fontSize: 19, fontWeight: "700", marginTop: 18, marginBottom: 12 }}>Appointment history</Text>
       {visits.length === 0 ? <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 17 }}><Text style={{ color: colors.muted, fontSize: 12 }}>No completed or cancelled visit history yet.</Text></View> : visits.map((visit) => <View key={visit.id} style={{ backgroundColor: colors.white, borderRadius: 15, borderWidth: 1, borderColor: colors.line, padding: 14, marginBottom: 9 }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: "700" }}>{visit.patient}</Text><Text style={{ color: visit.status === "Cancelled" ? "#B66B68" : colors.teal, fontSize: 10, fontWeight: "700" }}>{visit.status}</Text></View>
         <Text style={{ color: colors.muted, fontSize: 11, marginTop: 5 }}>{visit.date} · {visit.time} · {visit.visitType || "In person"}</Text>
