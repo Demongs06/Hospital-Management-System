@@ -3,20 +3,25 @@ import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from 
 import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { getPatients } from "@/services/patientService";
+import { getAppointments } from "@/services/appointmentService";
 import { getUser } from "@/storage/authStorage";
 
 const colors = { bg: "#F4F7F6", ink: "#183D3E", muted: "#718887", teal: "#008F83", mint: "#E2F2EE", white: "#FFFFFF", line: "#DCE7E4" };
 
 export default function DoctorRecordsScreen() {
   const [patients, setPatients] = useState<any[]>([]);
+  const [visits, setVisits] = useState<any[]>([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All records");
   const [loading, setLoading] = useState(true);
 
   useFocusEffect(useCallback(() => {
     let active = true;
-    Promise.all([getUser(), getPatients()]).then(([user, data]) => {
-      if (active) setPatients(data.filter((item: any) => item.doctorId === user.doctorId).sort((a: any, b: any) => (a.status === "Admitted" ? -1 : 1) - (b.status === "Admitted" ? -1 : 1)));
+    Promise.all([getUser(), getPatients(), getAppointments()]).then(([user, data, appointments]) => {
+      if (active) {
+        setPatients(data.filter((item: any) => item.doctorId === user.doctorId).sort((a: any, b: any) => (a.status === "Admitted" ? -1 : 1) - (b.status === "Admitted" ? -1 : 1)));
+        setVisits(appointments.filter((item: any) => item.doctorId === user.doctorId && item.status !== "Scheduled").sort((a: any, b: any) => new Date(b.date + "T" + b.time + ":00+05:30").getTime() - new Date(a.date + "T" + a.time + ":00+05:30").getTime()));
+      }
     }).catch((error) => console.warn("Unable to load patient records:", error?.response?.status || "network error")).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []));
@@ -56,6 +61,11 @@ export default function DoctorRecordsScreen() {
         </View>
         <View style={{ flexDirection: "row", justifyContent: "flex-end", alignItems: "center", marginTop: 13 }}><Text style={{ color: colors.teal, fontSize: 11, fontWeight: "700" }}>Open patient chart</Text><Ionicons name="chevron-forward" size={16} color={colors.teal} style={{ marginLeft: 5 }} /></View>
       </Pressable>)}
+      <Text style={{ color: colors.ink, fontSize: 19, fontWeight: "700", marginTop: 18, marginBottom: 12 }}>Visit history</Text>
+      {visits.length === 0 ? <View style={{ backgroundColor: colors.white, borderRadius: 16, padding: 17 }}><Text style={{ color: colors.muted, fontSize: 12 }}>No completed or cancelled visit history yet.</Text></View> : visits.map((visit) => <View key={visit.id} style={{ backgroundColor: colors.white, borderRadius: 15, borderWidth: 1, borderColor: colors.line, padding: 14, marginBottom: 9 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Text style={{ color: colors.ink, fontSize: 13, fontWeight: "700" }}>{visit.patient}</Text><Text style={{ color: visit.status === "Cancelled" ? "#B66B68" : colors.teal, fontSize: 10, fontWeight: "700" }}>{visit.status}</Text></View>
+        <Text style={{ color: colors.muted, fontSize: 11, marginTop: 5 }}>{visit.date} · {visit.time} · {visit.visitType || "In person"}</Text>
+      </View>)}
     </ScrollView>
   </View>;
 }
