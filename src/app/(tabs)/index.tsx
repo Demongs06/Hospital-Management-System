@@ -51,7 +51,7 @@ export default function HomeScreen() {
 
       const activity: any[] = [];
 
-      patients.forEach((patient) => {
+      patients.forEach((patient: any) => {
         if (patient.createdAt) {
           activity.push({
             type: "patient",
@@ -71,7 +71,7 @@ export default function HomeScreen() {
         }
       });
 
-      doctors.forEach((doctor) => {
+      doctors.forEach((doctor: any) => {
         if (doctor.createdAt) {
           activity.push({
             type: "doctor",
@@ -82,7 +82,7 @@ export default function HomeScreen() {
         }
       });
 
-      appointments.forEach((appointment) => {
+      appointments.forEach((appointment: any) => {
         if (appointment.status === "Cancelled") {
           activity.push({
             type: "cancelled",
@@ -99,7 +99,7 @@ export default function HomeScreen() {
       setPatientCount(patients.length);
       setDoctorCount(doctors.length);
       setAppointmentCount(appointments.length);
-      setUserCount(users.filter((user) => user.role === "patient").length);
+      setUserCount(users.filter((user: any) => user.role === "patient").length);
     } catch (error: any) {
       console.warn("Dashboard request failed:", error?.response?.status || "network error");
     } finally {
