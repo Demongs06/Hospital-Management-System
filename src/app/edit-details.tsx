@@ -72,43 +72,32 @@ export default function EditDetails() {
   const [occupiedRooms, setOccupiedRooms] = useState<string[]>([]);
 
   useEffect(() => {
+    let active = true;
     async function loadData() {
-      if (params.type !== "patient") {
-        return;
+      if (params.type !== "patient") return;
+      try {
+        const [patients, doctorList] = await Promise.all([getPatients(), getDoctors()]);
+        if (!active) return;
+        setDoctors(doctorList);
+        const admitted = patients.filter(
+          (patient: any) => patient.status === "Admitted" && patient.id !== data.id,
+        );
+        setOccupiedRooms(admitted.map((patient: any) => patient.roomNo));
+        const semi: Record<string, string[]> = {};
+        admitted.forEach((patient: any) => {
+          if (patient.roomNo && patient.roomNo.startsWith("1")) {
+            if (!semi[patient.roomNo]) semi[patient.roomNo] = [];
+            if (patient.bedNo) semi[patient.roomNo].push(patient.bedNo);
+          }
+        });
+        setOccupiedSemiBeds(semi);
+      } catch (error: any) {
+        if (active) showError(error?.response?.data?.message || "Unable to load room availability.");
       }
-
-      const [patients, doctorList] = await Promise.all([
-        getPatients(),
-        getDoctors(),
-      ]);
-
-      setDoctors(doctorList);
-
-      const admitted = patients.filter(
-        (patient: any) => patient.status === "Admitted" && patient.id !== data.id,
-      );
-
-      setOccupiedRooms(admitted.map((patient: any) => patient.roomNo));
-
-      const semi: Record<string, string[]> = {};
-
-      admitted.forEach((patient: any) => {
-        if (patient.roomNo && patient.roomNo.startsWith("1")) {
-          if (!semi[patient.roomNo]) {
-            semi[patient.roomNo] = [];
-          }
-
-          if (patient.bedNo) {
-            semi[patient.roomNo].push(patient.bedNo);
-          }
-        }
-      });
-
-      setOccupiedSemiBeds(semi);
     }
-
-    loadData();
-  }, []);
+    void loadData();
+    return () => { active = false; };
+  }, [params.type, data.id]);
 
   const roomConfig: Record<string, { prefix: number; count: number } | { custom: true }> = {
     General: {
