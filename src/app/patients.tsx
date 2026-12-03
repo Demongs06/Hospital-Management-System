@@ -16,7 +16,7 @@ export default function Patients() {
 async function loadPatients() {
     const data = await getPatients();
 
-    const sortedPatients = [...data].sort((a, b) => {
+    const sortedPatients = [...data].sort((a: any, b: any) => {
       if (a.status === "Admitted" && b.status !== "Admitted") {
         return -1;
       }
@@ -25,7 +25,7 @@ async function loadPatients() {
         return 1;
       }
 
-      return new Date(b.admissionDate).getTime() - new Date(a.admissionDate).getTime;
+      return new Date(b.admissionDate).getTime() - new Date(a.admissionDate).getTime();
     });
 
     setPatients(sortedPatients);
