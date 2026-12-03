@@ -25,7 +25,7 @@ import { showSuccess, showError } from "@/services/toastService";
 export default function PatientProfile() {
   const [patient, setPatient] = useState<any>(null);
 
-  const [photo, setPhoto] = useState(null);
+  const [photo, setPhoto] = useState<any>(null);
 
   const [showCamera, setShowCamera] = useState(false);
 
