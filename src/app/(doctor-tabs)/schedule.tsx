@@ -10,6 +10,7 @@ import { showError, showSuccess } from "@/services/toastService";
 const colors = { bg: "#F4F7F6", ink: "#183D3E", muted: "#718887", teal: "#008F83", mint: "#E2F2EE", white: "#FFFFFF", line: "#DCE7E4" };
 const keyFor = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(date);
 const timeFor = (item: any) => new Date(item.date + "T" + item.time + ":00+05:30").getTime();
+const currentTime = () => Date.now();
 const days = Array.from({ length: 5 }, (_, index) => { const date = new Date(Date.now() + index * 86400000); return { key: keyFor(date), day: new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "short" }).format(date), number: new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric" }).format(date) }; });
 
 export default function Schedule() {
@@ -34,11 +35,11 @@ export default function Schedule() {
 
   const selected = useMemo(() => appointments.filter((item) => item.date === selectedDate), [appointments, selectedDate]);
   const completed = selected.filter((item) => item.status === "Completed").length;
-  const upcoming = selected.filter((item) => item.status === "Scheduled" && timeFor(item) >= Date.now()).length;
+  const upcoming = selected.filter((item) => item.status === "Scheduled" && timeFor(item) >= currentTime()).length;
 
   function openAction(item: any, type: "complete" | "cancel") {
-    if (type === "complete" && timeFor(item) > Date.now()) { showError("You can complete an appointment only after its scheduled time."); return; }
-    if (type === "cancel" && (timeFor(item) - Date.now()) / 3600000 < 3) { showError("Appointments cannot be cancelled within 3 hours."); return; }
+    if (type === "complete" && timeFor(item) > currentTime()) { showError("You can complete an appointment only after its scheduled time."); return; }
+    if (type === "cancel" && (timeFor(item) - currentTime()) / 3600000 < 3) { showError("Appointments cannot be cancelled within 3 hours."); return; }
     setSelectedAppointment(item);
     setDialogType(type);
     setDialogVisible(true);
