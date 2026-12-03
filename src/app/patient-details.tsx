@@ -433,7 +433,7 @@ export default function PatientDetails() {
             </View>
           </>
         )}
-        {patient?.status !== "Discharged" && (
+        {patient && patient.status !== "Discharged" && (
           <>
             <CustomButton
               title="Update Details"
