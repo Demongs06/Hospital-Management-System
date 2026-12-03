@@ -11,7 +11,7 @@ import { useState, useEffect, useRef } from "react";
 import { getPatients } from "@/services/patientService";
 
 export default function Patients() {
-  const [patients, setPatients] = useState([]);
+  const [patients, setPatients] = useState<any[]>([]);
 
 async function loadPatients() {
     const data = await getPatients();
@@ -25,7 +25,7 @@ async function loadPatients() {
         return 1;
       }
 
-      return new Date(b.admissionDate) - new Date(a.admissionDate);
+      return new Date(b.admissionDate).getTime() - new Date(a.admissionDate).getTime;
     });
 
     setPatients(sortedPatients);
